@@ -196,6 +196,13 @@ button.pri{box-shadow:0 4px 18px color-mix(in srgb,var(--accent) 36%,transparent
 .seg button[aria-pressed=true],nav button[aria-pressed=true]{background-image:none}
 .themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.themes button{padding:6px;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:6px}
 .themes i{width:12px;height:12px;border-radius:50%}
+/* bars are measured from the bottom of the real screen (Home Screen apps can report it too short) */
+html,body{height:100vh;height:100dvh}
+body{position:relative;inset:auto}
+@media (display-mode:standalone){html,body{height:100vh}}
+html.app,html.app body{height:100vh}
+nav,.dock,.toast,main::after{position:absolute!important}
+:root{--navb:max(8px,calc(env(safe-area-inset-bottom,0px) - 20px))}
 </style>
 <div id="wall" hidden></div>
 <main>
@@ -288,7 +295,7 @@ button.pri{box-shadow:0 4px 18px color-mix(in srgb,var(--accent) 36%,transparent
  <div class="card"><h2>Lists</h2><div id="listEdit" class="page"></div>
   <form class="row" id="listAdd"><input id="listName" maxlength="24" placeholder="New list name" aria-label="New list name"><input type="color" id="listColor" class="fit" value="#c4a7ff" aria-label="List color"><button class="fit">Add</button></form></div>
  <div class="card"><h2>Data</h2><button id="exportAll">Send reminders to iPhone Calendar</button><button id="backup">Download backup</button><button id="restore">Restore from backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden><button id="sortOld">Move "remind/remember" tasks to Reminders</button><button id="clearDone">Delete finished tasks</button><button id="reset">Reset settings</button></div>
- <div class="sub" id="sync">Loading your tasks…</div><div class="sub">Version 3.2 · Dec 31</div>
+ <div class="sub" id="sync">Loading your tasks…</div><div class="sub">Version 3.3 · Dec 31</div>
 </section>
 </main>
 <div class="dock" id="dock"><form class="row add" id="add"><input id="text" autocomplete="off" aria-label="New task" placeholder="Add: Essay Friday 5pm"><button class="pri fit" id="addBtn">Add</button></form></div>
@@ -962,6 +969,7 @@ function useLocal(){
  col=null;try{tasks=JSON.parse(localStorage.getItem('mTasks'))||[];const x=JSON.parse(localStorage.getItem('mExtra'));if(x){prefs={...DEF,...x.prefs};habitDocs=x.habitDocs||[]}}catch(e){tasks=[]}
  ready=true;mode=prefs.dayView;applyPrefs();$('sync').textContent='Tasks are saved on this device only.';render();
 }
+if(navigator.standalone)document.documentElement.classList.add('app');
 applyPrefs();showPage('home');
 useLocal();
 </script>
