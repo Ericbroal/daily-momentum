@@ -179,6 +179,23 @@ nav.none::before{opacity:0}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.chips button{padding:6px 2px;font-size:12.5px}
 .card.hero{border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
 #q-text{width:100%;background:var(--raise)}
+/* the page scrolls inside itself, so the bars stay put */
+html,body{height:100%;overflow:hidden}
+body{position:fixed;inset:0;width:100%}
+main{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+nav{view-transition-name:tabbar;transform:translateZ(0)}
+.dock{view-transition-name:addbar}
+nav button{touch-action:none}nav button:active{transform:none}
+.enter>*{animation-duration:.26s!important;animation-delay:0s!important}
+nav button[aria-pressed=true],.count,h3.now,#nowCount,#alarmTime,.week button.now b{color:var(--ink)}
+.week button.now[aria-pressed=true] b{color:var(--on)}
+.week i,.grid i{background:var(--ink)}.week button[aria-pressed=true] i{background:var(--on)}
+.grid .now,.dock form:focus-within{border-color:var(--ink)}
+button.pri,button.on,button[aria-pressed=true]{background-image:var(--grad,none)}
+button.pri{box-shadow:0 4px 18px color-mix(in srgb,var(--accent) 36%,transparent),inset 0 0 0 1px #ffffff38}
+.seg button[aria-pressed=true],nav button[aria-pressed=true]{background-image:none}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.themes button{padding:6px;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:6px}
+.themes i{width:12px;height:12px;border-radius:50%}
 </style>
 <div id="wall" hidden></div>
 <main>
@@ -224,17 +241,21 @@ nav.none::before{opacity:0}
 <section class="page" id="p-stats" hidden></section>
 
 <section class="page" id="p-settings" hidden>
+ <div class="card"><h2>Themes</h2><div class="themes" id="themes"></div></div>
  <div class="card"><h2>Look</h2>
   <div class="sw" id="swatches"></div>
   <label>App name <input id="s-appName" maxlength="24"></label>
   <label>Background photo <input type="file" id="photo" accept="image/*" style="width:55%"></label>
   <button id="noPhoto">Remove photo</button>
   <label>Custom accent <input type="color" id="s-color"></label>
-  <label>Background <select id="s-bg"><option value="black">Charcoal</option><option value="oled">Pure black</option><option value="slate">Slate</option><option value="light">Light</option></select></label>
+  <label>Background <select id="s-bg"><option value="black">Charcoal</option><option value="oled">Pure black</option><option value="slate">Slate</option><option value="light">Light</option><option value="custom">My own color</option></select></label>
+  <label>My background color <input type="color" id="s-bgColor"></label>
+  <label>Two-color buttons <input type="checkbox" id="s-grad"></label>
+  <label>Second color <input type="color" id="s-color2"></label>
   <label>Card style <select id="s-cards"><option value="rich">Rich</option><option value="flat">Flat</option><option value="outline">Outline</option><option value="glass">Glass</option></select></label>
   <label>Accent glow <input type="checkbox" id="s-glow"></label>
   <label>Animations <select id="s-motion"><option value="full">Smooth</option><option value="calm">Off</option></select></label>
-  <label>Font <select id="s-font"><option value="inter">Inter</option><option value="system">iPhone system</option><option value="mono">Mono</option></select></label>
+  <label>Font <select id="s-font"><option value="inter">Inter</option><option value="system">iPhone system</option><option value="mono">Mono</option><option value="rounded">Rounded</option><option value="serif">Serif</option></select></label>
   <label>Corners <select id="s-radius"><option value="18px">Round</option><option value="12px">Soft</option><option value="26px">Extra round</option><option value="4px">Sharp</option></select></label>
   <label>Spacing <select id="s-density"><option value="normal">Comfortable</option><option value="compact">Compact</option></select></label>
   <label>Text size <select id="s-size"><option value="1">Normal</option><option value="1.1">Large</option><option value="1.2">Extra large</option></select></label></div>
@@ -267,7 +288,7 @@ nav.none::before{opacity:0}
  <div class="card"><h2>Lists</h2><div id="listEdit" class="page"></div>
   <form class="row" id="listAdd"><input id="listName" maxlength="24" placeholder="New list name" aria-label="New list name"><input type="color" id="listColor" class="fit" value="#c4a7ff" aria-label="List color"><button class="fit">Add</button></form></div>
  <div class="card"><h2>Data</h2><button id="exportAll">Send reminders to iPhone Calendar</button><button id="backup">Download backup</button><button id="restore">Restore from backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden><button id="sortOld">Move "remind/remember" tasks to Reminders</button><button id="clearDone">Delete finished tasks</button><button id="reset">Reset settings</button></div>
- <div class="sub" id="sync">Loading your tasks…</div><div class="sub">Version 3.1 · Dec 31</div>
+ <div class="sub" id="sync">Loading your tasks…</div><div class="sub">Version 3.2 · Dec 31</div>
 </section>
 </main>
 <div class="dock" id="dock"><form class="row add" id="add"><input id="text" autocomplete="off" aria-label="New task" placeholder="Add: Essay Friday 5pm"><button class="pri fit" id="addBtn">Add</button></form></div>
@@ -313,7 +334,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const WD=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
 const WDR='(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)';
 const LISTS=[{id:'school',name:'School',color:'#8fb4ff'},{id:'personal',name:'Personal',color:'#7fd6b5'}];
-const DEF={color:'#8fb4ff',bg:'black',font:'inter',radius:'18px',density:'normal',size:'1',name:'',motto:'',greet:true,bar:true,showDone:true,tabHabits:true,tabStats:true,dayView:'timeline',dayStart:'6',hourH:'68',habitsOnDay:true,alerts:true,sound:true,awake:false,order:['now','progress','top','agenda','overdue','habits','week','note','alerts'],off:[],note:'',appName:'Momentum',log:{},first:'0',clock:'12',hw:'16:00',other:'10:00',lead:'10',focus:25,lists:LISTS,cards:'rich',glow:true,motion:'full',nag:'10'};
+const DEF={color:'#8fb4ff',bg:'black',font:'inter',radius:'18px',density:'normal',size:'1',name:'',motto:'',greet:true,bar:true,showDone:true,tabHabits:true,tabStats:true,dayView:'timeline',dayStart:'6',hourH:'68',habitsOnDay:true,alerts:true,sound:true,awake:false,order:['now','progress','top','agenda','overdue','habits','week','note','alerts'],off:[],note:'',appName:'Momentum',log:{},first:'0',clock:'12',hw:'16:00',other:'10:00',lead:'10',focus:25,lists:LISTS,cards:'rich',glow:true,motion:'full',nag:'10',bgColor:'#0a1030',grad:false,color2:'#7a2cff'};
 const HDEF=[{id:'h-piano',name:'Piano',mins:20,time:'17:00',days:[0,1,2,3,4,5,6],done:[],focus:''},{id:'h-french',name:'French',mins:15,time:'19:00',days:[0,1,2,3,4,5,6],done:[],focus:''}];
 let prefs={...DEF},tasks=[],habitDocs=[],view='month',mode='timeline',morePage='settings',scrollNow=true,page='home',cur=new Date(),col=null,ready=false,editId=null,draft=null,habitId=null,sample=null,listSel='',timer=null,kindSel='task';
 
@@ -774,32 +795,38 @@ setInterval(minuteTick,1000);
 /* hide the tab bar while the keyboard is up */
 const typingField=e=>e&&e.matches('textarea,input:not([type=checkbox]):not([type=color]):not([type=file])')&&!e.closest('dialog');
 addEventListener('focusin',e=>document.body.classList.toggle('typing',!!typingField(e.target)));
+addEventListener('focusout',()=>setTimeout(()=>{if(!typingField(document.activeElement))scrollTo(0,0)},300));
 addEventListener('focusout',()=>setTimeout(()=>document.body.classList.toggle('typing',!!typingField(document.activeElement)),250));
 /* keep the Add button still under your finger while the keyboard is open */
 $('addBtn').onmousedown=e=>e.preventDefault();
 
-const KEYS=['color','bg','font','radius','density','size','name','motto','greet','bar','showDone','tabHabits','tabStats','habitsOnDay','alerts','sound','awake','appName','dayView','dayStart','hourH','first','clock','hw','other','lead','focus','cards','glow','motion','nag'];
+const KEYS=['color','bg','font','radius','density','size','name','motto','greet','bar','showDone','tabHabits','tabStats','habitsOnDay','alerts','sound','awake','appName','dayView','dayStart','hourH','first','clock','hw','other','lead','focus','cards','glow','motion','nag','bgColor','grad','color2'];
 const ACC=['#f80000','#ff7a1a','#22c7d6','#8fb4ff','#b9a2ff','#7fd6b5','#e8c170','#ff9fb2','#e9ebee'];
+function isLight(){if(prefs.bg==='light')return true;if(prefs.bg!=='custom')return false;const n=parseInt(String(prefs.bgColor).slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150}
+const THEMES=[['Crimson','#f80000','oled','#7a0010',false],['Deep blue','#00128f','oled','#0047ff',true],['Midnight','#4f7cff','custom','#8a4dff',true,'#0a1030'],['Forest','#1f8a5b','custom','#7fd6b5',false,'#08150f'],['Plum','#8e2de2','custom','#ff5fa2',true,'#150a1c'],['Sunset','#ff5f2e','custom','#ff2e7e',true,'#170b0a'],['Ocean','#0891b2','custom','#1d4ed8',true,'#06141c'],['Paper','#1d3a8a','custom','#1d3a8a',false,'#f3eee3'],['Mono','#e9ebee','oled','#e9ebee',false]];
 function applyPrefs(){
  setTimeout(keepAwake);
  setTimeout(wall);
- const b=document.body,r=b.style;b.classList.toggle('light',prefs.bg==='light');
- const tone={oled:['#000000','#0d0e10','#17191c'],slate:['#12161c','#1a1f27','#232a34']}[prefs.bg];
- ['--bg','--surface','--raise'].forEach((v,i)=>tone?r.setProperty(v,tone[i]):r.removeProperty(v));
- document.documentElement.style.background=prefs.bg==='light'?'#f6f7f8':tone?tone[0]:'#0b0c0e';
+ const b=document.body,r=b.style,hex=v=>/^#[0-9a-f]{6}$/i.test(v);
  const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000};
- let c=/^#[0-9a-f]{6}$/i.test(prefs.color)?prefs.color:DEF.color;
- /* a very dark accent is invisible on a dark background */
- if(prefs.bg!=='light'&&lum(c)<60)c=DEF.color;
- const bright=lum(c)>140;
- /* near-white accent would vanish on the light background */
- const acc=prefs.bg==='light'&&c==='#e9ebee'?'#15171a':c;
- r.setProperty('--accent',acc);r.setProperty('--on',bright&&acc===c?'#0b0c0e':'#fff');
- const font={system:'-apple-system,system-ui,sans-serif',mono:'"JetBrains Mono",ui-monospace,monospace'}[prefs.font];
+ const mix=(x,y,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(x.substr(i,2),16)*(1-k)+parseInt(y.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
+ const light=isLight();b.classList.toggle('light',light);
+ let tone={oled:['#000000','#0d0e10','#17191c'],slate:['#12161c','#1a1f27','#232a34']}[prefs.bg];
+ const own=prefs.bg==='custom'&&hex(prefs.bgColor)?prefs.bgColor:null;
+ if(own){const to=light?'#000000':'#ffffff';tone=[own,light?mix(own,'#ffffff',.55):mix(own,to,.06),mix(own,to,light?.05:.12),mix(own,to,.18),light?'#15171a':'#f1f2f4',light?'#4d535c':mix(own,'#ffffff',.62)]}
+ ['--bg','--surface','--raise','--line','--fg','--muted'].forEach((v,i)=>tone&&tone[i]?r.setProperty(v,tone[i]):r.removeProperty(v));
+ document.documentElement.style.background=tone?tone[0]:light?'#f6f7f8':'#0b0c0e';
+ /* your exact color fills buttons; only thin text and dots get a readable shade */
+ let c=hex(prefs.color)?prefs.color:DEF.color;
+ if(light&&c==='#e9ebee')c='#15171a';
+ const ink=!light&&lum(c)<95?mix(c,'#ffffff',.5):light&&lum(c)>185?mix(c,'#000000',.45):c;
+ r.setProperty('--accent',c);r.setProperty('--ink',ink);r.setProperty('--on',lum(c)>150?'#0b0c0e':'#ffffff');
+ r.setProperty('--grad',prefs.grad&&hex(prefs.color2)?'linear-gradient(135deg,'+c+','+prefs.color2+')':'none');
+ const font={system:'-apple-system,system-ui,sans-serif',mono:'"JetBrains Mono",ui-monospace,monospace',rounded:'ui-rounded,"SF Pro Rounded",system-ui,sans-serif',serif:'ui-serif,"New York",Georgia,serif'}[prefs.font];
  ['--body','--head'].forEach(v=>font?r.setProperty(v,font):r.removeProperty(v));
  r.setProperty('--r',prefs.radius);r.setProperty('--gap',prefs.density==='compact'?'4px':'8px');r.setProperty('--pad',prefs.density==='compact'?'7px 10px':'12px');r.zoom=prefs.size;
  for(const n of['rich','flat','outline','glass'])b.classList.toggle('cs-'+n,prefs.cards===n);
- b.classList.toggle('glow',!!prefs.glow&&prefs.bg!=='light');b.classList.toggle('calm',prefs.motion==='calm');
+ b.classList.toggle('glow',!!prefs.glow&&!isLight());b.classList.toggle('calm',prefs.motion==='calm');
  for(const k of KEYS){const i=$('s-'+k);if(document.activeElement===i)continue;i.type==='checkbox'?i.checked=!!prefs[k]:i.value=prefs[k]}
  document.querySelectorAll('#swatches button').forEach(x=>x.classList.toggle('sel',x.dataset.c===prefs.color));
  document.querySelector('#more [data-p=habits]').hidden=!prefs.tabHabits;document.querySelector('#more [data-p=stats]').hidden=!prefs.tabStats;
@@ -807,7 +834,7 @@ function applyPrefs(){
 
 /* background photo, kept on this phone */
 function wall(){let p='';try{p=localStorage.getItem('mWall')||''}catch(e){}
- const light=prefs.bg==='light',veil=light?'#f6f7f8d9':'#000b';$('wall').hidden=!p;$('noPhoto').hidden=!p;
+ const light=isLight(),veil=light?'#f6f7f8d9':'#000b';$('wall').hidden=!p;$('noPhoto').hidden=!p;
  $('wall').style.backgroundImage=p?'linear-gradient('+veil+','+veil+'),url('+p+')':'';document.body.style.backgroundColor=p?'transparent':'';}
 $('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();
  i.onload=()=>{const k=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
@@ -882,9 +909,11 @@ function showPage(p){
  $('tabs').classList.toggle('none',p==='more');$('gear').setAttribute('aria-pressed',p==='more');
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));
  document.querySelectorAll('#more button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===morePage));
- scrollTo(0,0);render();const v=$('p-'+sec);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');
+ document.querySelector('main').scrollTop=0;render();const v=$('p-'+sec);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');
 }
 let back='home';$('gear').onclick=()=>{if(page==='more')showPage(back);else{back=page;morePage='settings';showPage('more')}};
+$('tabs').onpointerdown=e=>{const t=e.target.closest('button');if(t)t.click()};
+let tapped=0;$('tabs').addEventListener('click',e=>{if(e.isTrusted&&e.detail&&Date.now()-tapped<600){e.stopImmediatePropagation();return}tapped=Date.now()},true);
 $('tabs').onclick=e=>{const p=e.target.closest('button')?.dataset.p;if(!p)return;if(p==='plan'||p==='home'){cur=new Date();scrollNow=true}showPage(p)};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
@@ -904,6 +933,7 @@ const move=n=>{cur=view==='month'?new Date(cur.getFullYear(),cur.getMonth()+n,1)
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('q').oninput=$('sort').onchange=()=>render();
 ACC.forEach(c=>{const b=btn('','',()=>{if(ready)savePrefs({color:c})});b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label','Accent '+c);$('swatches').append(b)});
+THEMES.forEach(([name,color,bg,color2,grad,bgColor])=>{const t=btn('','',()=>{if(ready)savePrefs({color,bg,color2,grad,...(bgColor?{bgColor}:{})})}),d=el('i');d.style.background=grad?'linear-gradient(135deg,'+color+','+color2+')':color;t.append(d,name);$('themes').append(t)});
 for(const k of KEYS)$('s-'+k).onchange=e=>{if(!ready)return;const i=e.target;savePrefs({[k]:i.type==='checkbox'?i.checked:i.value||(k==='name'||k==='motto'?'':DEF[k])})};
 $('listAdd').onsubmit=e=>{e.preventDefault();const n=$('listName').value.trim();if(!n||!ready)return;$('listName').value='';$('listName').blur();savePrefs({lists:[...lists(),{id:uid('l'),name:n,color:$('listColor').value}]})};
 $('exportAll').onclick=exportAll;
