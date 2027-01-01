@@ -281,11 +281,22 @@ html.app,html.app body{height:100vh}
 nav,.dock,.toast,main::after{position:absolute!important}
 :root{--navb:max(8px,calc(env(safe-area-inset-bottom,0px) - 20px))}
 .actions .ic{flex:0 0 auto;width:40px;height:40px;padding:0;display:grid;place-items:center;border-color:transparent;color:var(--muted)}
-#jform{display:flex;flex-direction:column;gap:8px}#jIn{resize:none;font-size:17px}
-#jTalk{width:52px;display:grid;place-items:center;padding:0}#jTalk.live{background:var(--accent);color:var(--on)}
-#jLog{display:flex;flex-direction:column;gap:18px}.jpair{display:flex;flex-direction:column;gap:6px}
-.jyou{align-self:flex-end;max-width:85%;padding:9px 14px;border-radius:18px;background:var(--raise);overflow-wrap:anywhere}
-.jme{font-size:17px;line-height:1.45;overflow-wrap:anywhere}
+@property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
+#jdlg{position:fixed;inset:0;width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));background:#05060acc;color:#fff;-webkit-backdrop-filter:blur(28px) saturate(140%);backdrop-filter:blur(28px) saturate(140%);overflow:hidden;-webkit-user-select:none;user-select:none}
+#jdlg[open]{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;animation:jin .28s ease-out}
+@keyframes jin{from{opacity:0}}
+#jdlg::backdrop{background:transparent}
+#jEdge{position:absolute;inset:-8px;pointer-events:none;filter:blur(calc(14px + var(--amp,0)*12px));opacity:calc(.6 + var(--amp,0)*.4)}
+#jEdge::before{content:"";position:absolute;inset:0;padding:calc(13px + var(--amp,0)*18px);background:conic-gradient(from var(--spin),#3aa0ff,#8b5cf6,#ff4fa3,#ffa14a,#36e0c8,#3aa0ff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:jspin 4s linear infinite}
+@keyframes jspin{to{--spin:360deg}}
+#jX{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:#ffffff1a;color:#fff}
+#jWords{flex:1;min-height:0;overflow:auto;width:100%;max-width:520px;display:flex;flex-direction:column;justify-content:safe center;gap:14px;text-align:center}
+#jSaid{color:#ffffff80;font-size:16px}#jSaid:not(:empty)::before{content:"“"}#jSaid:not(:empty)::after{content:"”"}
+#jText{font:600 26px/1.3 var(--head);overflow-wrap:anywhere}
+#jOrb{width:min(76vw,300px);aspect-ratio:1;flex:0 0 auto}
+#jdlg[data-state=say] #jOrb{width:150px}
+#jState{height:22px;color:#ffffffa6;font-size:14px;letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){#jEdge::before{animation:none}}
 </style>
 <div id="wall" hidden></div>
 <main>
@@ -404,7 +415,7 @@ nav,.dock,.toast,main::after{position:absolute!important}
  <div class="card"><h2>Lists</h2><div id="listEdit" class="page"></div>
   <form class="row" id="listAdd"><input id="listName" maxlength="24" placeholder="New list name" aria-label="New list name"><input type="color" id="listColor" class="fit" value="#c4a7ff" aria-label="List color"><button class="fit">Add</button></form></div>
  <div class="card"><h2>Data</h2><button id="exportAll">Send reminders to iPhone Calendar</button><button id="backup">Download backup</button><button id="expText">Export as text</button><button id="expCsv">Export as spreadsheet (CSV)</button><button id="weekBtn">Weekly review</button><button id="restore">Restore from backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden><button id="sortOld">Move "remind/remember" tasks to Reminders</button><button id="clearDone">Delete finished tasks</button><button id="reset">Reset settings</button></div>
- <div class="sub" id="sync">Loading your tasks…</div><div class="sub">Version 10.0 · Jan 1</div>
+ <div class="sub" id="sync">Loading your tasks…</div><div class="sub">Version 11.0 · Jan 1</div>
 </section>
 </main>
 <div class="dock" id="dock"><form class="row add" id="add"><input id="text" autocomplete="off" aria-label="New task" placeholder="Add: Essay Friday 5pm"><button type="button" class="fit" id="forceBtn" aria-pressed="false" aria-label="Don't let me skip it"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></button><button class="pri fit" id="addBtn">Add</button></form></div>
@@ -471,11 +482,9 @@ nav,.dock,.toast,main::after{position:absolute!important}
  <details><summary>Timer on your Lock Screen (iPhone)</summary><ol><li>Once: in the Shortcuts app, make a shortcut named Momentum Timer.</li><li>Add the Start Timer action, set it to minutes, and use Shortcut Input as the number.</li><li>Tap the button below, come back, then start.</li></ol><button type="button" id="lkPhone">Start iPhone timer</button></details>
  <button class="pri big3d">Start</button><div class="sub">The app stays locked until time is up. There is an emergency exit.</div><button type="button" id="lkCancel">Not yet</button></form></dialog>
 
-<dialog id="jdlg"><div class="page"><div class="head"><h2>Jarvis</h2><div class="row fit"><button type="button" id="jVoice" class="fit" aria-pressed="true">Voice</button><button type="button" id="jClose" class="fit">Close</button></div></div>
-<form id="jform"><textarea id="jIn" rows="2" enterkeyhint="send" aria-label="Ask or tell Jarvis" placeholder="What's next? Or: gym tomorrow at 5"></textarea><div class="row"><button type="button" id="jTalk" class="fit ic" aria-label="Talk" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button><button class="pri" id="jSend">Send</button></div></form>
-<div class="sub" id="jHint" aria-live="polite"></div>
-<div class="chips" id="jChips"><button type="button" data-q="My day">My day</button><button type="button" data-q="What's next?">What's next</button><button type="button" data-q="What do I have tomorrow?">Tomorrow</button><button type="button" data-q="What's overdue?">Overdue</button></div>
-<div id="jLog" aria-live="polite"></div></div></dialog>
+<dialog id="jdlg" aria-label="Jarvis"><div id="jEdge" aria-hidden="true"></div><button type="button" id="jX" aria-label="Close">✕</button>
+<div id="jWords" aria-live="polite"><div id="jSaid"></div><div id="jText"></div></div>
+<canvas id="jOrb" aria-hidden="true"></canvas><div id="jState"></div></dialog>
 <dialog id="alarm"><div class="sub" id="alarmLabel">Time to start</div><div id="alarmTime"></div><div id="alarmTitle"></div><div class="sub" id="alarmNote"></div><button class="pri" id="alarmFocus">Start focus</button><button id="alarmDone">Mark done</button><button id="alarmStop">Dismiss</button></dialog>
 <dialog id="nowDlg"><div class="sub" id="nowLabel"></div><div id="nowTitle"></div><div id="nowCount"></div><div class="sub" id="nowAfter"></div><div class="row"><button id="nowDone">Mark done</button><button class="pri" id="nowFocus">Focus</button></div><button id="nowClose">Close</button></dialog>
 <script>
@@ -846,6 +855,7 @@ function beep(test,level=1){if(!test&&(!prefs.sound||quietNow()))return;if(!audi
  const[type,notes,gap]=TONES[prefs.tone]||TONES.chime;
  notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime((type==='square'?.25:.7)*level,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+.3);o.connect(g).connect(audio.destination);o.start(at);o.stop(at+.32)})}
 function ring(a){
+ endVoice();
  /* the thing you are already working on does not ring again */
  if(timer&&a.kind!=='timer'&&(timer.task&&a.id.startsWith(timer.task)||timer.habit&&a.id.startsWith(timer.habit)))return;
  if(ringing){if(ringing.id!==a.id&&!queueAlarm.some(x=>x.id===a.id))queueAlarm.push(a);return}
@@ -1587,7 +1597,7 @@ let gateItem=null;
 function checkGate(){
  if(!ready)return;
  const g=$('gate'),all=dueWork().filter(d=>!asleep()||d.k===key(new Date())&&nightTime(d.time)),d=all[0];
- const wait=!d||Date.now()<(prefs.grace||0)||timer&&timer.lock||ringing||$('lesson').open;
+ const wait=!d||vs||Date.now()<(prefs.grace||0)||timer&&timer.lock||ringing||$('lesson').open;
  if(wait){if(g.open)g.close();return}
  gateItem=d;$('gTitle').textContent=d.title;
  $('gInfo').textContent=(d.k<key(new Date())?fmtD(parseKey(d.k))+' · ':'')+fmtT(d.time)+(all.length>1?' · '+(all.length-1)+' more waiting':'');
@@ -1731,8 +1741,6 @@ applyPrefs();showPage('home');
 boot();
 
 /* ---------- Jarvis: talk or type, and it reads and fills your schedule ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const onHomeScreen=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const DAYWORD='\\b(today|tonight|tomorrow|tmrw|monday|tuesday|wednesday|thursday|friday|saturday|sunday|every ?day|daily|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \\d{1,2}|\\d{1,2}\\/\\d{1,2}|in \\d+ (?:day|week|hour|minute)s?)\\b';
 const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,'forty five':45,'forty-five':45,sixty:60};
 const NW=Object.keys(NUM).sort((a,b)=>b.length-a.length).join('|');
@@ -1800,10 +1808,10 @@ function addSpoken(text){
  undoIds=made.map(t=>t.id);
  return'Added '+andList(made.map(t=>t.title+', '+(t.date===key(new Date())?'today':fmtD(parseKey(t.date),{weekday:'long',month:'long',day:'numeric'}))+' at '+fmtT(t.time)+(t.force?', no skip':'')))+'.';
 }
-const HELP='Ask me "what\'s next", "my day" or "tomorrow". Tell me things like "gym tomorrow at 5 then study at 7", "start math homework", "timer for 20 minutes" or "I finished piano".';
+const HELP='You can ask what is next, hear your day, add plans, start a task, set a timer, or say what you finished.';
 function jarvisAnswer(raw){
  let s=spoken(raw).replace(/^(?:hey |ok |okay |yo )?jarvis[,!. ]*/i,'').replace(/[,. ]*jarvis[.!?]*$/i,'').replace(/^(?:can|could|will) you (?:please )?|^please /i,'').trim();
- if(!s)return'I am listening. '+HELP;
+ if(!s)return'I am here. '+HELP;
  const l=s.toLowerCase().replace(/’/g,"'").replace(/[.!]+$/,''),bare=l.replace(/\?+$/,'');
  const asks=/\?$/.test(l)||/^(what|what's|whats|when|when's|do i|am i|is |are |how|who|why|where|which|tell me|give me|read|show me)/.test(l);
  let m;
@@ -1824,55 +1832,130 @@ function jarvisAnswer(raw){
  const dq=bare.match(/\b(tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/);
  if(dq&&(asks||/^(tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/.test(bare))){const d=dq[1]==='tomorrow'?addDays(new Date(),1):addDays(new Date(),(WD.findIndex(x=>x.startsWith(dq[1].slice(0,3)))-new Date().getDay()+7)%7||7);return dayLine(key(d),dq[1]==='tomorrow'?'tomorrow':'on '+dq[1][0].toUpperCase()+dq[1].slice(1))}
  if(/\b(my day|summary|brief(ing)?|rundown|today)\b/.test(bare)&&(asks||bare.split(' ').length<4)||/^(my day|brief me|what do i have|what have i got|what's left|whats left|what's on)/.test(bare))return/left/.test(bare)?dayLine(key(new Date()),'today'):briefing();
- if(asks)return'I can only answer about your schedule. '+HELP;
+ if(asks)return'I can only help with your schedule. '+HELP;
  return addSpoken(s);
 }
-function speak(text){
- if(prefs.jvoice===false||!window.speechSynthesis)return;
- try{speechSynthesis.cancel();session('playback');const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=1.05;u.onend=u.onerror=()=>session('auto');speechSynthesis.speak(u)}catch(e){}
-}
 const hushVoice=()=>{try{speechSynthesis.cancel()}catch(e){}session('auto')};
-function drawJarvis(){
- const log=prefs.jlog||[],box=$('jLog');box.replaceChildren();
- for(let i=log.length-2;i>=0;i-=2){const pair=el('div','jpair');pair.append(el('div','jyou',log[i]),el('div','jme',log[i+1]));box.append(pair)}
- $('jVoice').setAttribute('aria-pressed',prefs.jvoice!==false);
+/* ---------- voice: tap, talk, done. Speech is turned into text on this phone ---------- */
+const VLIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5/dist/transformers.min.js';
+const VWORK=`
+let asr=null;const files={};
+const make=(lib,id)=>lib.pipeline('automatic-speech-recognition',id,{dtype:'q8',device:'wasm',progress_callback:p=>{
+ if(p.status!=='progress'||!p.total)return;files[p.file]=[p.loaded,p.total];
+ if(/onnx$/.test(p.file)){let a=0,b=0;for(const f in files)if(/onnx$/.test(f)){a+=files[f][0];b+=files[f][1]}postMessage({type:'progress',pct:Math.round(a/b*100)})}}});
+const load=url=>asr||(asr=import(url).then(async lib=>{lib.env.allowLocalModels=false;
+ try{return await make(lib,'Xenova/whisper-base.en')}catch(e){return await make(lib,'Xenova/whisper-tiny.en')}}).catch(e=>{asr=null;throw e}));
+onmessage=async e=>{const{id,url,audio}=e.data;
+ try{const run=await load(url);postMessage({type:'ready'});if(!audio)return;const out=await run(audio,{chunk_length_s:30});postMessage({type:'text',id,text:out.text})}
+ catch(err){postMessage({type:'error',id,message:String(err&&err.message||err)})}};`;
+let worker=null,vReady=false,vPct=0,vs=null,vid=0;
+function voiceWorker(){
+ if(worker)return worker;
+ worker=new Worker(URL.createObjectURL(new Blob([VWORK],{type:'text/javascript'})),{type:'module'});
+ worker.onmessage=e=>{const d=e.data;
+  if(d.type==='progress'){vPct=d.pct;if(vs&&vs.state==='think'&&!vReady)showState('think','Setting up voice, one time only · '+vPct+'%')}
+  else if(d.type==='ready'){vReady=true;try{localStorage.mVoice='1'}catch(x){}if(vs&&vs.state==='think')showState('think','')}
+  else if(!vs||d.id!==vs.id){if(d.type==='error'&&vs&&vs.state==='think')reply('Voice setup did not finish. Connect to the internet and try again.')}
+  else if(d.type==='text')heard(d.text);
+  else reply('Voice setup did not finish. Connect to the internet and try again.')};
+ worker.onerror=()=>{worker.terminate();worker=null;vReady=false;if(vs)reply('Voice could not start. Check your internet and try again.')};
+ return worker;
 }
-function ask(text){
- text=text.trim();if(!text||!ready)return;stopListening();
- let a=jarvisAnswer(text),run=null;if(typeof a!=='string'){run=a.run;a=a.text}
- savePrefs({jlog:[...(prefs.jlog||[]),text,a].slice(-20)});$('jIn').value='';drawJarvis();speak(a);
- if(run){$('jIn').blur();$('jdlg').close();toast(a);run()}
+/* after the first download, get it ready in the background so the next tap is quick */
+setTimeout(()=>{try{if(localStorage.mVoice)voiceWorker().postMessage({url:VLIB})}catch(e){}},2500);
+
+function showState(state,text){
+ if(!vs)return;vs.state=state;$('jdlg').dataset.state=state;
+ $('jState').textContent={listen:'Listening',think:'One moment',say:''}[state];$('jText').textContent=text||'';
 }
-let rec=null,recTo=null;
-function stopListening(){clearTimeout(recTo);if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}$('jTalk').classList.remove('live');$('jTalk').setAttribute('aria-pressed','false')}
-function useKeyboard(why){stopListening();$('jIn').focus();$('jHint').textContent=(why?why+' ':'')+'Tap the mic on your keyboard, talk, then press Send.'}
-function talk(){
- if(rec){const t=$('jIn').value;stopListening();if(t.trim())ask(t);return}
- hushVoice();
- /* Apple's in-page recognition often never answers inside a Home Screen app, so use the keyboard mic there */
- if(!SR||onHomeScreen()){useKeyboard();return}
+function stopMic(){
+ const v=vs;if(!v||!v.stream&&!v.ctx)return;
+ if(v.node){v.node.onaudioprocess=null;v.node.disconnect()}if(v.src)v.src.disconnect();
+ if(v.stream)v.stream.getTracks().forEach(t=>t.stop());if(v.ctx)v.ctx.close().catch(()=>{});
+ v.stream=v.ctx=v.node=v.src=null;v.level=0;
+}
+function endVoice(){
+ if(!vs)return;const v=vs;stopMic();vs=null;vid++;cancelAnimationFrame(v.raf);clearTimeout(v.to);hushVoice();
+ if($('jdlg').open)$('jdlg').close();
+}
+function closeSoon(ms){if(!vs)return;const id=vs.id;clearTimeout(vs.to);vs.to=setTimeout(()=>{if(vs&&vs.id===id)endVoice()},ms)}
+function reply(text,said){
+ if(!vs)return;stopMic();showState('say',text);$('jSaid').textContent=said||'';
+ const id=vs.id,done=()=>{if(vs&&vs.id===id)closeSoon(1200)};
+ closeSoon(3500+text.length*80);
+ if(!window.speechSynthesis){closeSoon(1800+text.length*55);return}
+ try{speechSynthesis.cancel();session('playback');const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=1.05;u.onend=done;speechSynthesis.speak(u)}catch(e){}
+}
+function heard(raw){
+ const said=String(raw||'').replace(/\[[^\]]*\]|\([^)]*\)|♪/g,' ').replace(/\s+/g,' ').trim();
+ if(!words(said).length){reply("I didn't catch that.");return}
+ let a=jarvisAnswer(said);
+ if(typeof a!=='string'){const run=a.run,text=a.text;endVoice();toast(text);run();return}
+ reply(a,said);
+}
+/* squash the recording to the 16 kHz the speech model expects */
+function to16k(chunks,rate){
+ const n=chunks.reduce((s,c)=>s+c.length,0),all=new Float32Array(n);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
+ const step=rate/16000,out=new Float32Array(Math.floor(n/step));
+ for(let i=0;i<out.length;i++){const a=Math.floor(i*step),b=Math.max(a+1,Math.floor((i+1)*step));let s=0;for(let j=a;j<b;j++)s+=all[j];out[i]=s/(b-a)}
+ return out;
+}
+function finishListening(){
+ const v=vs;if(!v||v.state!=='listen')return;
+ if(!v.spoke){stopMic();reply("I didn't hear anything.");return}
+ const audio=to16k(v.chunks,v.rate);v.chunks=[];stopMic();session('playback');
+ showState('think',vReady?'':'Setting up voice, one time only'+(vPct?' · '+vPct+'%':''));
+ try{voiceWorker().postMessage({id:v.id,url:VLIB,audio},[audio.buffer])}catch(e){reply('Voice could not start on this phone.')}
+}
+function onSound(e){
+ const v=vs;if(!v||v.state!=='listen')return;
+ const d=e.inputBuffer.getChannelData(0),sec=d.length/v.rate;let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];
+ const rms=Math.sqrt(s/d.length);v.chunks.push(new Float32Array(d));v.level=Math.min(1,rms*9);v.time+=sec;
+ /* the quietest moment so far is the room noise; speech is clearly above it */
+ v.floor=Math.min(v.floor,Math.max(rms,.002));
+ if(rms>Math.max(.014,Math.min(v.floor*3,.06))){v.voiced+=sec;v.quiet=0;if(v.voiced>.2)v.spoke=true}else v.quiet+=sec;
+ if(v.spoke&&v.quiet>1.4||!v.spoke&&v.time>7||v.time>28)finishListening();
+}
+async function startVoice(){
+ if(!ready||vs)return;
+ const v=vs={id:++vid,state:'listen',chunks:[],level:0,smooth:0,floor:1,voiced:0,quiet:0,time:0,spoke:false};
+ $('jSaid').textContent='';$('jdlg').showModal();showState('listen','');drawOrb();
+ /* iPhones only allow sound that starts from a tap, so open both doors right now */
+ unlock();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
  try{
-  const r=rec=new SR();r.lang='en-US';r.interimResults=true;r.continuous=false;let heard='';
-  const fail=()=>{if(rec===r)useKeyboard('Direct listening is not responding.')};
-  r.onstart=()=>{clearTimeout(recTo);recTo=setTimeout(fail,9000)};
-  r.onresult=e=>{clearTimeout(recTo);recTo=setTimeout(fail,9000);heard=[...e.results].map(x=>x[0].transcript).join('');$('jIn').value=heard};
-  r.onerror=fail;r.onend=()=>{if(rec!==r)return;stopListening();heard.trim()?ask(heard):useKeyboard('I did not hear anything.')};
-  $('jTalk').classList.add('live');$('jTalk').setAttribute('aria-pressed','true');$('jHint').textContent='Listening…';recTo=setTimeout(fail,5000);r.start();
- }catch(e){useKeyboard()}
+  const AC=window.AudioContext||window.webkitAudioContext;session('play-and-record');v.ctx=new AC();v.ctx.resume();
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(vs!==v){stream.getTracks().forEach(t=>t.stop());return}
+  v.stream=stream;v.rate=v.ctx.sampleRate;v.src=v.ctx.createMediaStreamSource(stream);v.node=v.ctx.createScriptProcessor(4096,1,1);
+  v.node.onaudioprocess=onSound;v.src.connect(v.node);v.node.connect(v.ctx.destination);v.ctx.resume();
+  voiceWorker().postMessage({url:VLIB});
+ }catch(e){if(vs===v)reply(/denied|NotAllowed|Permission/i.test(e.name+e.message)?'I need the microphone. Tap the button again and choose Allow.':'I could not open the microphone.')}
 }
-function openJarvis(){
- if(!ready)return;unlock();$('jHint').textContent=onHomeScreen()||!SR?'Tap the box, then the mic on your keyboard.':'Tap the mic to talk, or type.';
- $('jIn').value='';drawJarvis();$('jdlg').showModal();if(onHomeScreen()||!SR)$('jIn').focus();
+/* the glowing orb: soft colour blobs that swell with your voice */
+const HUES=['#3aa0ff','#8b5cf6','#ff4fa3','#36e0c8'];
+function drawOrb(){
+ const c=$('jOrb'),g=c.getContext('2d'),S=c.width=c.height=Math.round(300*Math.min(2,devicePixelRatio||1)),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const frame=ts=>{
+  if(!vs)return;const t=still?0:ts/1000,v=vs;
+  const target=v.state==='listen'?v.level:v.state==='say'?.25+.2*Math.abs(Math.sin(t*6)):.12;
+  v.smooth+=(target-v.smooth)*.18;const a=v.smooth,spin=v.state==='think'?2.6:.7;
+  g.clearRect(0,0,S,S);g.globalCompositeOperation='screen';
+  HUES.forEach((col,i)=>{
+   const ang=t*spin*(i%2?-1:1)+i*1.57,off=S*(.035+.05*a),x=S/2+Math.cos(ang)*off,y=S/2+Math.sin(ang*1.3)*off,r=S*(.2+.09*a);
+   g.beginPath();
+   for(let p=0;p<=48;p++){const th=p/48*6.2832,w=1+(.05+.16*a)*Math.sin(th*3+t*(2+i)+i)+(.03+.08*a)*Math.sin(th*5-t*3);g.lineTo(x+Math.cos(th)*r*w,y+Math.sin(th)*r*w)}
+   const f=g.createRadialGradient(x,y,0,x,y,r*1.25);f.addColorStop(0,col+'b0');f.addColorStop(.65,col+'80');f.addColorStop(1,col+'00');g.fillStyle=f;g.fill();
+  });
+  $('jdlg').style.setProperty('--amp',a.toFixed(3));v.raf=requestAnimationFrame(frame);
+ };
+ vs.raf=requestAnimationFrame(frame);
 }
-$('jBtn').onclick=openJarvis;
-$('jTalk').onclick=talk;
-$('jSend').onmousedown=e=>e.preventDefault();
-$('jform').onsubmit=e=>{e.preventDefault();ask($('jIn').value)};
-$('jIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('jIn').value)}};
-$('jChips').onclick=e=>{const q=e.target.dataset.q;if(q){unlock();$('jIn').blur();ask(q)}};
-$('jVoice').onclick=()=>{const v=prefs.jvoice===false;savePrefs({jvoice:v});if(!v)hushVoice();drawJarvis()};
-$('jClose').onclick=()=>$('jdlg').close();
-$('jdlg').onclose=()=>{stopListening();hushVoice()};
+$('jBtn').onclick=startVoice;
+/* tap while it listens to send now; tap anywhere afterwards to close */
+$('jdlg').onclick=e=>{if(e.target.id==='jX'||!vs){endVoice();return}if(vs.state==='listen'){if(vs.spoke)finishListening();else endVoice()}else endVoice()};
+$('jdlg').oncancel=e=>{e.preventDefault();endVoice()};
+$('jdlg').onclose=()=>{if(vs)endVoice()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endVoice()});
 </script>
 
 </body></html>
