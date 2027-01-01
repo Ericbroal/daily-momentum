@@ -280,10 +280,16 @@ body{position:relative;inset:auto}
 html.app,html.app body{height:100vh}
 nav,.dock,.toast,main::after{position:absolute!important}
 :root{--navb:max(8px,calc(env(safe-area-inset-bottom,0px) - 20px))}
+.actions .ic{flex:0 0 auto;width:40px;height:40px;padding:0;display:grid;place-items:center;border-color:transparent;color:var(--muted)}
+#jform{display:flex;flex-direction:column;gap:8px}#jIn{resize:none;font-size:17px}
+#jTalk{width:52px;display:grid;place-items:center;padding:0}#jTalk.live{background:var(--accent);color:var(--on)}
+#jLog{display:flex;flex-direction:column;gap:18px}.jpair{display:flex;flex-direction:column;gap:6px}
+.jyou{align-self:flex-end;max-width:85%;padding:9px 14px;border-radius:18px;background:var(--raise);overflow-wrap:anywhere}
+.jme{font-size:17px;line-height:1.45;overflow-wrap:anywhere}
 </style>
 <div id="wall" hidden></div>
 <main>
-<header class="top"><div><div class="sub" id="hello"></div><h1 id="title">Today</h1><div class="sub" id="push"></div></div><div class="actions"><button id="jump" hidden>Today</button><button id="gear" aria-label="Settings" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
+<header class="top"><div><div class="sub" id="hello"></div><h1 id="title">Today</h1><div class="sub" id="push"></div></div><div class="actions"><button id="jump" hidden>Today</button><button id="jBtn" class="ic" aria-label="Jarvis, your assistant"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button><button id="gear" aria-label="Settings" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></header>
 <div class="track" id="track" style="margin-bottom:14px"><span id="fill"></span></div>
 
 <section class="page" id="p-home" hidden></section>
@@ -398,7 +404,7 @@ nav,.dock,.toast,main::after{position:absolute!important}
  <div class="card"><h2>Lists</h2><div id="listEdit" class="page"></div>
   <form class="row" id="listAdd"><input id="listName" maxlength="24" placeholder="New list name" aria-label="New list name"><input type="color" id="listColor" class="fit" value="#c4a7ff" aria-label="List color"><button class="fit">Add</button></form></div>
  <div class="card"><h2>Data</h2><button id="exportAll">Send reminders to iPhone Calendar</button><button id="backup">Download backup</button><button id="expText">Export as text</button><button id="expCsv">Export as spreadsheet (CSV)</button><button id="weekBtn">Weekly review</button><button id="restore">Restore from backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden><button id="sortOld">Move "remind/remember" tasks to Reminders</button><button id="clearDone">Delete finished tasks</button><button id="reset">Reset settings</button></div>
- <div class="sub" id="sync">Loading your tasks…</div><div class="sub">Version 9.0 · Jan 1</div>
+ <div class="sub" id="sync">Loading your tasks…</div><div class="sub">Version 10.0 · Jan 1</div>
 </section>
 </main>
 <div class="dock" id="dock"><form class="row add" id="add"><input id="text" autocomplete="off" aria-label="New task" placeholder="Add: Essay Friday 5pm"><button type="button" class="fit" id="forceBtn" aria-pressed="false" aria-label="Don't let me skip it"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></button><button class="pri fit" id="addBtn">Add</button></form></div>
@@ -465,6 +471,11 @@ nav,.dock,.toast,main::after{position:absolute!important}
  <details><summary>Timer on your Lock Screen (iPhone)</summary><ol><li>Once: in the Shortcuts app, make a shortcut named Momentum Timer.</li><li>Add the Start Timer action, set it to minutes, and use Shortcut Input as the number.</li><li>Tap the button below, come back, then start.</li></ol><button type="button" id="lkPhone">Start iPhone timer</button></details>
  <button class="pri big3d">Start</button><div class="sub">The app stays locked until time is up. There is an emergency exit.</div><button type="button" id="lkCancel">Not yet</button></form></dialog>
 
+<dialog id="jdlg"><div class="page"><div class="head"><h2>Jarvis</h2><div class="row fit"><button type="button" id="jVoice" class="fit" aria-pressed="true">Voice</button><button type="button" id="jClose" class="fit">Close</button></div></div>
+<form id="jform"><textarea id="jIn" rows="2" enterkeyhint="send" aria-label="Ask or tell Jarvis" placeholder="What's next? Or: gym tomorrow at 5"></textarea><div class="row"><button type="button" id="jTalk" class="fit ic" aria-label="Talk" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button><button class="pri" id="jSend">Send</button></div></form>
+<div class="sub" id="jHint" aria-live="polite"></div>
+<div class="chips" id="jChips"><button type="button" data-q="My day">My day</button><button type="button" data-q="What's next?">What's next</button><button type="button" data-q="What do I have tomorrow?">Tomorrow</button><button type="button" data-q="What's overdue?">Overdue</button></div>
+<div id="jLog" aria-live="polite"></div></div></dialog>
 <dialog id="alarm"><div class="sub" id="alarmLabel">Time to start</div><div id="alarmTime"></div><div id="alarmTitle"></div><div class="sub" id="alarmNote"></div><button class="pri" id="alarmFocus">Start focus</button><button id="alarmDone">Mark done</button><button id="alarmStop">Dismiss</button></dialog>
 <dialog id="nowDlg"><div class="sub" id="nowLabel"></div><div id="nowTitle"></div><div id="nowCount"></div><div class="sub" id="nowAfter"></div><div class="row"><button id="nowDone">Mark done</button><button class="pri" id="nowFocus">Focus</button></div><button id="nowClose">Close</button></dialog>
 <script>
@@ -1718,6 +1729,150 @@ $('f-again').onclick=()=>{if(busy)return;delete chats[scene];openScene(scene)};
 $('f-help').onclick=()=>{const c=chat(),t=scene!=='free'&&SCENES[scene][2][c.step];if(t){$('f-text').value=t[3];toast('It means: '+t[4])}else toast('Try: Peux-tu répéter, s’il te plaît ?')};
 applyPrefs();showPage('home');
 boot();
+
+/* ---------- Jarvis: talk or type, and it reads and fills your schedule ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const onHomeScreen=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const DAYWORD='\\b(today|tonight|tomorrow|tmrw|monday|tuesday|wednesday|thursday|friday|saturday|sunday|every ?day|daily|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \\d{1,2}|\\d{1,2}\\/\\d{1,2}|in \\d+ (?:day|week|hour|minute)s?)\\b';
+const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,'forty five':45,'forty-five':45,sixty:60};
+const NW=Object.keys(NUM).sort((a,b)=>b.length-a.length).join('|');
+function spoken(s){
+ return s.replace(/\bhalf an hour\b/gi,'30 minutes').replace(/\b(for|in) an? hour\b/gi,'$1 1 hour').replace(/\b([ap])\.\s?m\./gi,'$1m ')
+  .replace(new RegExp('\\b(at|by) ('+NW+')(?:[ -](thirty|fifteen|forty[ -]five))?\\b','gi'),(a,p,h,m)=>p+' '+NUM[h.toLowerCase()]+(m?':'+NUM[m.toLowerCase().replace('-',' ')]:''))
+  .replace(new RegExp('\\b('+NW+')(?=\\s*(?:[ap]m\\b|minutes?\\b|mins?\\b|hours?\\b))','gi'),w=>NUM[w.toLowerCase()])
+  .replace(/\s+/g,' ').trim();
+}
+const clockTime=d=>fmtT(hhmm(d.getHours()*60+d.getMinutes()));
+function dayItems(k){
+ const d=parseKey(k).getDay();
+ const list=on(k).filter(t=>!isDone(t,k)).map(t=>({id:t.id,title:t.title,time:t.time,dur:t.dur||30,force:t.force,task:t}));
+ if(prefs.tabHabits)habits().filter(h=>h.days.includes(d)&&!h.done.includes(k)).forEach(h=>list.push({id:h.id,title:h.name,time:h.time,dur:h.mins,force:h.force,habit:h}));
+ return list.sort((a,b)=>a.time.localeCompare(b.time));
+}
+const say_=i=>i.title+' at '+fmtT(i.time);
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function nextLine(){
+ const now=new Date(),m=now.getHours()*60+now.getMinutes(),list=dayItems(key(now));
+ if(!list.length)return'Nothing left on your schedule today.';
+ const cur=list.filter(i=>mins(i.time)<=m&&mins(i.time)+i.dur>m).pop(),later=list.find(i=>mins(i.time)>m);
+ if(cur)return'Right now: '+cur.title+', until '+fmtT(hhmm(Math.min(1439,mins(cur.time)+cur.dur)))+'.'+(later?' After that, '+say_(later)+'.':'');
+ if(later){const g=mins(later.time)-m;return'Next is '+say_(later)+', in '+(g<60?g+' minutes':Math.floor(g/60)+' hours'+(g%60?' '+g%60+' minutes':''))+'.'}
+ return andList(list.slice(0,3).map(say_))+(list.length===1?' is':' are')+' still waiting from earlier.';
+}
+function dayLine(k,label){
+ const list=dayItems(k);
+ if(!list.length)return label==='today'?'Nothing left today.':'Nothing planned '+label+'.';
+ return'You have '+list.length+(list.length===1?' thing':' things')+(label==='today'?' left today: ':' '+label+': ')+andList(list.slice(0,6).map(say_))+(list.length>6?', and '+(list.length-6)+' more':'')+'.';
+}
+function briefing(){
+ const h=new Date().getHours(),late=overdue(),forced=dayItems(key(new Date())).filter(i=>i.force).length;
+ return(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(prefs.name?', '+prefs.name:'')+'. It is '+clockTime(new Date())+'. '+dayLine(key(new Date()),'today')
+  +(late.length?' '+late.length+' overdue from earlier days, starting with '+late[0].title+'.':'')
+  +(forced?' '+forced+(forced===1?' of them is':' of them are')+' set to no skip.':'')
+  +(dayItems(key(new Date())).length?' '+nextLine():'');
+}
+const words=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!/^(the|my|a|an|to|of|for|on|it|task|practice|as|done|now)$/.test(w));
+function findItem(q){
+ const w=words(q);if(!w.length)return null;const k=key(new Date());
+ const pool=[...dayItems(k),...overdue().map(t=>({id:t.id,title:t.title,time:t.time,dur:t.dur||30,force:t.force,task:t,k:t.date}))];
+ const score=i=>{const t=words(i.title+(i.habit?' '+i.habit.name:''));return w.filter(x=>t.some(y=>y===x||x.length>3&&y.startsWith(x))).length/w.length};
+ return pool.map(i=>[score(i),i]).filter(x=>x[0]>=.5).sort((a,b)=>b[0]-a[0]).map(x=>x[1])[0]||null;
+}
+function makeTask(raw,force){
+ let dur=30,len=false;const dm=raw.match(/\bfor (\d+(?:\.\d+)?) ?(m|mins?|minutes?|h|hrs?|hours?)\b/i);
+ if(dm){len=true;dur=Math.min(720,Math.round(+dm[1]*(dm[2][0].toLowerCase()==='h'?60:1)))||30;raw=raw.replace(dm[0],'').trim()||raw}
+ const g=tags(raw),kind=sortKind(g.text,len);
+ return{id:uid('t'),kind,force,...parseEntry(g.text),pri:g.pri,list:g.list,dur,lead:kind==='reminder'?0:+prefs.lead,done:[],notes:'',subs:[]};
+}
+let undoIds=[];
+function addSpoken(text){
+ const parts=text.split(/(?:[.!?;]+(?:\s+|$)|,?\s+\b(?:and then|and also|then|also|plus)\b\s+|,?\s+and\s+(?=(?:remind me|i have|i need|i've got)\b))/i).map(x=>(x||'').trim()).filter(x=>words(x).length);
+ let lastDay='';const made=[];
+ for(let p of parts){
+  const force=/\b(don'?t let me skip( (it|this|that))?|no skip(ping)?|force me( to)?)\b/i.test(p);
+  p=p.replace(/\b(and )?(don'?t let me skip( (it|this|that))?|no skip(ping)?|force me( to)?)\b/ig,' ').replace(/\b(to|on|in) my (schedule|calendar|list|planner|tasks)\b/ig,' ');
+  p=p.replace(/^\s*(?:and |so |okay |ok |um |uh )+/i,'').replace(/^\s*(?:add|schedule|put|create|make)(?: (?:a|an))?(?: new)?(?: task| event)?(?: called| to| for:?)?\s+/i,'').replace(/\b(?:i have|i've got|i got|i need|i gotta|i have got)(?: to)?(?: a| an)?\s+/i,'').replace(/\s+/g,' ').replace(/[\s,]+$/,'').trim();
+  if(!words(p).length)continue;
+  const day=p.match(new RegExp(DAYWORD,'i'));if(day)lastDay=/^(every|daily|in )/i.test(day[0])?'':day[0];else if(lastDay&&!/\bin \d+/i.test(p))p+=' '+(lastDay.toLowerCase()==='tonight'?'today':lastDay);
+  const t=makeTask(p,force);save(t);made.push(t);
+ }
+ if(!made.length)return'I did not catch anything to add.';
+ undoIds=made.map(t=>t.id);
+ return'Added '+andList(made.map(t=>t.title+', '+(t.date===key(new Date())?'today':fmtD(parseKey(t.date),{weekday:'long',month:'long',day:'numeric'}))+' at '+fmtT(t.time)+(t.force?', no skip':'')))+'.';
+}
+const HELP='Ask me "what\'s next", "my day" or "tomorrow". Tell me things like "gym tomorrow at 5 then study at 7", "start math homework", "timer for 20 minutes" or "I finished piano".';
+function jarvisAnswer(raw){
+ let s=spoken(raw).replace(/^(?:hey |ok |okay |yo )?jarvis[,!. ]*/i,'').replace(/[,. ]*jarvis[.!?]*$/i,'').replace(/^(?:can|could|will) you (?:please )?|^please /i,'').trim();
+ if(!s)return'I am listening. '+HELP;
+ const l=s.toLowerCase().replace(/’/g,"'").replace(/[.!]+$/,''),bare=l.replace(/\?+$/,'');
+ const asks=/\?$/.test(l)||/^(what|what's|whats|when|when's|do i|am i|is |are |how|who|why|where|which|tell me|give me|read|show me)/.test(l);
+ let m;
+ if(/^(help|what can you do)/.test(bare))return HELP;
+ if(/^(undo|scratch that|never ?mind|delete that)$/.test(bare)){if(!undoIds.length)return'There is nothing to undo.';const n=undoIds.length;undoIds.forEach(remove);undoIds=[];return'Removed '+(n===1?'it.':'those '+n+'.')}
+ if(m=l.match(/^(?:set|start)?\s*(?:a |an )?(?:timer (?:for )?(\d+) ?(minutes?|mins?|hours?)|(\d+)[ -](minute|min|hour) timer)/)){const n=+(m[1]||m[3])*((m[2]||m[4])[0]==='h'?60:1);return{text:'Timer started: '+n+' minutes.',run:()=>startTimer({title:n+' minute timer',mins:n})}}
+ if(m=bare.match(/^(?:i(?:'ve| have)? )?(?:just )?(?:finished|completed|did|done with|mark|check off|cross off) (.+?)(?: (?:as )?(?:done|complete|finished))?$/)){
+  const i=findItem(m[1]);if(!i)return'I could not find "'+m[1]+'" on your list.';
+  const k=i.k||key(new Date());i.task?toggleTask(i.task,k):toggleHabit(i.habit,k);return'Done. '+i.title+' is checked off.'}
+ if(m=bare.match(/^(?:start|begin|focus on|work on|let's (?:do|start)|time (?:for|to do)) (.+)$/)){
+  const i=findItem(m[1]);if(i)return{text:'Starting '+i.title+'.',run:()=>startTimer({title:i.title,task:i.task?i.id:'',habit:i.habit?i.id:'',due:i.k||key(new Date()),mins:i.dur})}}
+ if(/^(?:what'?s next|what is next|next|what now|what should i (?:do|be doing)|what am i (?:doing|supposed to))/.test(bare)||/\bwhat'?s (next|up next)\b/.test(bare))return nextLine();
+ if(/what time is it/.test(bare))return'It is '+clockTime(new Date())+'.';
+ if(asks&&/\b(overdue|missed|behind|late)\b/.test(bare)){const o=overdue();return o.length?o.length+' overdue: '+andList(o.slice(0,6).map(t=>t.title))+'.':'Nothing is overdue.'}
+ if(m=bare.match(/^when(?:'s| is| do i have)? (?:my |the )?(.+)$/)){const w=words(m[1]),hit=tasks.map(t=>[t,nextDate(t)]).filter(([t,k])=>!isDone(t,k)&&w.some(x=>words(t.title).includes(x))).sort((a,b)=>(a[1]+a[0].time).localeCompare(b[1]+b[0].time))[0];
+  if(hit)return hit[0].title+' is '+fmtD(parseKey(hit[1]),{weekday:'long',month:'long',day:'numeric'})+' at '+fmtT(hit[0].time)+'.';
+  const i=findItem(m[1]);return i?i.title+' is today at '+fmtT(i.time)+'.':'I do not see that on your schedule.'}
+ const dq=bare.match(/\b(tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/);
+ if(dq&&(asks||/^(tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/.test(bare))){const d=dq[1]==='tomorrow'?addDays(new Date(),1):addDays(new Date(),(WD.findIndex(x=>x.startsWith(dq[1].slice(0,3)))-new Date().getDay()+7)%7||7);return dayLine(key(d),dq[1]==='tomorrow'?'tomorrow':'on '+dq[1][0].toUpperCase()+dq[1].slice(1))}
+ if(/\b(my day|summary|brief(ing)?|rundown|today)\b/.test(bare)&&(asks||bare.split(' ').length<4)||/^(my day|brief me|what do i have|what have i got|what's left|whats left|what's on)/.test(bare))return/left/.test(bare)?dayLine(key(new Date()),'today'):briefing();
+ if(asks)return'I can only answer about your schedule. '+HELP;
+ return addSpoken(s);
+}
+function speak(text){
+ if(prefs.jvoice===false||!window.speechSynthesis)return;
+ try{speechSynthesis.cancel();session('playback');const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=1.05;u.onend=u.onerror=()=>session('auto');speechSynthesis.speak(u)}catch(e){}
+}
+const hushVoice=()=>{try{speechSynthesis.cancel()}catch(e){}session('auto')};
+function drawJarvis(){
+ const log=prefs.jlog||[],box=$('jLog');box.replaceChildren();
+ for(let i=log.length-2;i>=0;i-=2){const pair=el('div','jpair');pair.append(el('div','jyou',log[i]),el('div','jme',log[i+1]));box.append(pair)}
+ $('jVoice').setAttribute('aria-pressed',prefs.jvoice!==false);
+}
+function ask(text){
+ text=text.trim();if(!text||!ready)return;stopListening();
+ let a=jarvisAnswer(text),run=null;if(typeof a!=='string'){run=a.run;a=a.text}
+ savePrefs({jlog:[...(prefs.jlog||[]),text,a].slice(-20)});$('jIn').value='';drawJarvis();speak(a);
+ if(run){$('jIn').blur();$('jdlg').close();toast(a);run()}
+}
+let rec=null,recTo=null;
+function stopListening(){clearTimeout(recTo);if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}$('jTalk').classList.remove('live');$('jTalk').setAttribute('aria-pressed','false')}
+function useKeyboard(why){stopListening();$('jIn').focus();$('jHint').textContent=(why?why+' ':'')+'Tap the mic on your keyboard, talk, then press Send.'}
+function talk(){
+ if(rec){const t=$('jIn').value;stopListening();if(t.trim())ask(t);return}
+ hushVoice();
+ /* Apple's in-page recognition often never answers inside a Home Screen app, so use the keyboard mic there */
+ if(!SR||onHomeScreen()){useKeyboard();return}
+ try{
+  const r=rec=new SR();r.lang='en-US';r.interimResults=true;r.continuous=false;let heard='';
+  const fail=()=>{if(rec===r)useKeyboard('Direct listening is not responding.')};
+  r.onstart=()=>{clearTimeout(recTo);recTo=setTimeout(fail,9000)};
+  r.onresult=e=>{clearTimeout(recTo);recTo=setTimeout(fail,9000);heard=[...e.results].map(x=>x[0].transcript).join('');$('jIn').value=heard};
+  r.onerror=fail;r.onend=()=>{if(rec!==r)return;stopListening();heard.trim()?ask(heard):useKeyboard('I did not hear anything.')};
+  $('jTalk').classList.add('live');$('jTalk').setAttribute('aria-pressed','true');$('jHint').textContent='Listening…';recTo=setTimeout(fail,5000);r.start();
+ }catch(e){useKeyboard()}
+}
+function openJarvis(){
+ if(!ready)return;unlock();$('jHint').textContent=onHomeScreen()||!SR?'Tap the box, then the mic on your keyboard.':'Tap the mic to talk, or type.';
+ $('jIn').value='';drawJarvis();$('jdlg').showModal();if(onHomeScreen()||!SR)$('jIn').focus();
+}
+$('jBtn').onclick=openJarvis;
+$('jTalk').onclick=talk;
+$('jSend').onmousedown=e=>e.preventDefault();
+$('jform').onsubmit=e=>{e.preventDefault();ask($('jIn').value)};
+$('jIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('jIn').value)}};
+$('jChips').onclick=e=>{const q=e.target.dataset.q;if(q){unlock();$('jIn').blur();ask(q)}};
+$('jVoice').onclick=()=>{const v=prefs.jvoice===false;savePrefs({jvoice:v});if(!v)hushVoice();drawJarvis()};
+$('jClose').onclick=()=>$('jdlg').close();
+$('jdlg').onclose=()=>{stopListening();hushVoice()};
 </script>
 
 </body></html>
