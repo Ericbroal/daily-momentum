@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{box-sizing:border-box}body{margin:0;padding:0}img{max-width:100%}</style>
 </head><body>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <style>
 /* layout: quiet header with a progress hairline, one column, bottom tab bar. Dark by default. */
 :root{color-scheme:dark;--bg:#0b0c0e;--surface:#131518;--raise:#1b1e22;--line:#24282e;--fg:#e9ebee;--muted:#878e98;--accent:#8fb4ff;--on:#0b0c0e;--bad:#ff8f8f;--warn:#e8c170;--r:12px;--gap:8px;--body:Inter,system-ui,sans-serif;--head:"Space Grotesk",system-ui,sans-serif}
@@ -146,7 +146,7 @@ nav{left:12px;right:12px;bottom:var(--navb);max-width:480px;margin:0 auto;paddin
 nav::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/6);border-radius:99px;background:var(--raise);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s var(--spring)}
 nav button{position:relative;max-width:none;min-height:46px}
 .dock{left:12px;right:12px;bottom:calc(var(--navb) + 66px);max-width:480px;margin:0 auto;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.dock form{gap:4px;padding:5px;border:1px solid var(--line);border-radius:99px;box-shadow:0 10px 30px #0005;background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);transition:border-color .25s}
+.dock form{gap:4px;padding:5px;border:1px solid var(--line);border-radius:99px;box-shadow:0 10px 30px #0005;background:color-mix(in srgb,var(--surface) 96%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);transition:border-color .25s}
 .dock form:focus-within{border-color:var(--accent)}
 .dock form.add input{border:0;background:none;outline:none;padding:10px 14px}
 .dock button{min-height:44px;padding:8px 20px}
@@ -268,6 +268,12 @@ button.node:active{transform:translateY(6px);box-shadow:0 2px 0 var(--line)}
 #gDone,#gLater,#gSick,#fSick{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}#gDone::after,#gLater::after,#gSick::after,#fSick::after{content:"";position:absolute;inset:0;background:var(--accent);opacity:.35;transform:scaleX(0);transform-origin:left}
 #gDone.holding::after,#gLater.holding::after,#gSick.holding::after,#fSick.holding::after{transform:scaleX(1);transition:transform var(--hold) linear}
 body.strict .later,body.strict #r-move,body.strict #w-move{display:none!important}
+body.lowc :is(button.pri,button.on,.week button[aria-pressed=true],.days button[aria-pressed=true],#forceBtn[aria-pressed=true],.golink,.badge,.me .bub,#pill,#f-av,.banner,.node.now,.node.done){box-shadow:inset 0 0 0 1.5px var(--ink),0 0 14px color-mix(in srgb,var(--ink) 30%,transparent)}
+body.lowc :is(.track span,.cols span,.lbar span){background:var(--ink)}
+body.lowc .ring{background:conic-gradient(var(--ink) calc(var(--p)*1%),var(--line) 0)}
+body.lowc #dial{background:radial-gradient(closest-side,var(--bg) 91%,transparent 92%),conic-gradient(var(--ink) calc(var(--p,0)*1%),var(--line) 0)}
+#forceBtn{width:44px;padding:0;display:grid;place-items:center;border-color:transparent;color:var(--muted)}#forceBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.dock button#forceBtn{padding:0}
 body.cardc :is(.card,.next,li,.stats div){background-color:var(--cardbg);color:var(--cardfg);--fg:var(--cardfg);--muted:var(--cardmuted);--raise:var(--cardraise);--line:var(--cardraise)}
 /* bars are measured from the bottom of the real screen (Home Screen apps can report it too short) */
 html,body{height:100vh;height:100dvh}
@@ -367,7 +373,6 @@ nav,.dock,.toast,main::after{position:absolute!important}
   <label>Show Habits tab <input type="checkbox" id="s-tabHabits"></label>
   <label>Show Stats tab <input type="checkbox" id="s-tabStats"></label></div>
  <div class="card"><h2>Home widgets</h2><div id="widgetEdit" class="page"></div></div>
- <div class="card"><h2>Strict mode</h2><label>Strict mode <select id="s-strict"><option value="on">On</option><option value="off">Off</option></select></label><div class="sub" id="strictNote"></div></div>
  <div class="card"><h2>Staying on task</h2>
   <label>On-screen alerts <input type="checkbox" id="s-alerts"></label>
   <label>Alert sound <input type="checkbox" id="s-sound"></label>
@@ -395,10 +400,10 @@ nav,.dock,.toast,main::after{position:absolute!important}
  <div class="card"><h2>Lists</h2><div id="listEdit" class="page"></div>
   <form class="row" id="listAdd"><input id="listName" maxlength="24" placeholder="New list name" aria-label="New list name"><input type="color" id="listColor" class="fit" value="#c4a7ff" aria-label="List color"><button class="fit">Add</button></form></div>
  <div class="card"><h2>Data</h2><button id="exportAll">Send reminders to iPhone Calendar</button><button id="backup">Download backup</button><button id="expText">Export as text</button><button id="expCsv">Export as spreadsheet (CSV)</button><button id="weekBtn">Weekly review</button><button id="restore">Restore from backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden><button id="sortOld">Move "remind/remember" tasks to Reminders</button><button id="clearDone">Delete finished tasks</button><button id="reset">Reset settings</button></div>
- <div class="sub" id="sync">Loading your tasks…</div><div class="sub">Version 7.0 · Jan 1</div>
+ <div class="sub" id="sync">Loading your tasks…</div><div class="sub">Version 8.0 · Jan 1</div>
 </section>
 </main>
-<div class="dock" id="dock"><form class="row add" id="add"><input id="text" autocomplete="off" aria-label="New task" placeholder="Add: Essay Friday 5pm"><button class="pri fit" id="addBtn">Add</button></form></div>
+<div class="dock" id="dock"><form class="row add" id="add"><input id="text" autocomplete="off" aria-label="New task" placeholder="Add: Essay Friday 5pm"><button type="button" class="fit" id="forceBtn" aria-pressed="false" aria-label="Don't let me skip it"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></button><button class="pri fit" id="addBtn">Add</button></form></div>
 <div class="dock" id="fbar" hidden><form class="row add" id="f-form"><input id="f-text" autocomplete="off" autocorrect="off" lang="fr" maxlength="300" placeholder="Écris en français…" aria-label="Message in French"><button class="pri fit" id="f-send">Send</button></form></div>
 <nav id="tabs"><button data-p="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button><button data-p="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Day</span></button><button data-p="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l2 2 3-3M13 8h6M5 16l2 2 3-3M13 17h6"/></svg><span>Tasks</span></button><button data-p="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Calendar</span></button><button data-p="remind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg><span>Remind</span><span class="badge" id="badge" hidden></span></button><button data-p="french"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 011 1v10a1 1 0 01-1 1h-8l-5 4v-4H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg><span>French</span></button></nav>
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastA"></button><button class="icon" id="toastX" aria-label="Dismiss">✕</button></div>
@@ -411,10 +416,11 @@ nav,.dock,.toast,main::after{position:absolute!important}
  <div class="row"><select id="ePri" aria-label="Priority"><option value="0">No priority</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option></select><select id="eList" aria-label="List"></select></div>
  <label>Length <select id="eDur"><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option></select></label>
  <div class="row"><select id="eRep" aria-label="Repeat"><option value="">No repeat</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select><select id="eLead" aria-label="Reminder"><option value="0">Remind at start</option><option value="10">10 min before</option><option value="60">1 hour before</option><option value="1440">1 day before</option></select></div>
+ <label>Don't let me skip this <input type="checkbox" id="eForce"></label>
  <textarea id="eNotes" rows="3" maxlength="2000" placeholder="Notes" aria-label="Notes"></textarea>
  <div class="page" id="eSubs"></div>
  <div class="row"><input id="eSub" maxlength="100" placeholder="Add a step" aria-label="Add a step"><button type="button" class="fit" id="eSubAdd">Add step</button></div>
- <div class="row" id="eMore"><button type="button" id="eFocus">Lock in</button><button type="button" id="eTom">Tomorrow</button><button type="button" id="eCopy">Duplicate</button></div>
+ <div class="row" id="eMore"><button type="button" id="eFocus">Focus</button><button type="button" id="eTom">Tomorrow</button><button type="button" id="eCopy">Duplicate</button></div>
  <button type="button" id="eRemind">Add reminder to iPhone</button>
  <div class="row"><button type="button" id="eDel">Delete</button><button type="button" id="eCancel">Cancel</button><button class="pri">Save</button></div>
 </form></dialog>
@@ -424,6 +430,7 @@ nav,.dock,.toast,main::after{position:absolute!important}
  <label>Minutes <input id="hMins" type="number" min="1" max="240" required></label>
  <label>Time <input id="hTime" type="time" required></label>
  <div class="days" id="hDays"></div>
+ <label>Don't let me skip this <input type="checkbox" id="hForce"></label>
  <div class="row"><button type="button" id="hDel">Delete</button><button type="button" id="hCancel">Cancel</button><button class="pri">Save</button></div>
 </form></dialog>
 
@@ -443,22 +450,22 @@ nav,.dock,.toast,main::after{position:absolute!important}
  <input id="a-pass2" type="password" placeholder="Type it again" aria-label="Repeat password" autocomplete="new-password">
  <label><input type="checkbox" id="a-stay" checked> Stay signed in on this phone</label>
  <div class="sub" id="a-err" role="alert"></div><button class="pri" id="a-go">Sign in</button><button type="button" id="a-switch">New account</button></form></div>
-<dialog id="gate"><div class="sub">DUE NOW</div><div id="gTitle"></div><div class="sub" id="gInfo"></div><button class="pri big3d" id="gGo">Start now</button><button id="gDone">Hold 3 seconds: I already finished it</button><button class="icon" id="gEmergency">Emergency</button>
+<dialog id="gate"><div class="sub">Due</div><div id="gTitle"></div><div class="sub" id="gInfo"></div><button class="pri big3d" id="gGo">Start now</button><button id="gDone">Hold if already done</button><button class="icon" id="gEmergency">Emergency</button>
  <div class="card" id="gPanel" hidden><a class="golink" href="tel:911">Call 911</a><button id="gLater">Hold 5s: pause 30 minutes</button><button id="gSick">Hold 5s: sick or emergency, stop for today</button></div></dialog>
 <dialog id="focusDlg"><div id="fMode"></div><h2 id="focusTitle"></h2><div id="dial"><div id="clockBig"></div></div><div class="sub" id="fInfo"></div><div id="fSteps"></div><div class="sub" id="fLeft" role="status"></div>
  <div class="page" id="fNormal"><div class="row"><button class="pri" id="focusDone">Done</button><button id="focusPause">Pause</button><button id="focusStop">Stop</button></div><div class="row"><button id="fAdd">+5 min</button><button id="fMin">Minimize</button></div></div>
- <div class="page" id="fLock"><div class="row"><input id="fPark" placeholder="Distracting thought? Park it" aria-label="Park a distracting thought" maxlength="150"><button class="fit" id="fParkBtn">Save</button></div><button class="icon" id="fEmergency">Emergency exit</button>
+ <div class="page" id="fLock"><div class="row"><input id="fPark" placeholder="Note for later" aria-label="Park a distracting thought" maxlength="150"><button class="fit" id="fParkBtn">Save</button></div><button class="icon" id="fEmergency">Emergency exit</button>
   <div class="card" id="fPanel" hidden><b>Only for real emergencies</b><a class="golink" href="tel:911">Call 911</a><button id="fHold">Hold 5 seconds to unlock</button><div class="sub">If Guided Access is on, triple-click the side button and end it first, or calls and Emergency SOS may not work.</div><button id="fSick">Hold 5s: sick or emergency, stop for today</button><button id="fBack">Go back to work</button></div></div>
 </dialog>
 <button id="pill" hidden></button>
-<dialog id="lkdlg"><form id="lkform" class="page"><h2>Lock in</h2>
+<dialog id="lkdlg"><form id="lkform" class="page"><h2>Focus</h2>
  <select id="lkTask" aria-label="What are you working on"></select><input id="lkOther" maxlength="80" placeholder="What are you working on?" aria-label="What are you working on">
  <input id="lkStep" maxlength="80" placeholder="Smallest first step (optional)" aria-label="Smallest first step">
  <div class="chips" id="lkChips"><button type="button" data-m="15">15</button><button type="button" data-m="25">25</button><button type="button" data-m="45">45</button><button type="button" data-m="60">60</button></div>
  <label>Minutes <input type="number" id="lkMins" min="1" max="480" required></label>
- <details><summary>Block other apps too (iPhone)</summary><ol><li>Once: Settings, Accessibility, Guided Access, turn it on and set a passcode.</li><li>Tap Lock in, then triple-click the side button and tap Start. A time limit is under Options.</li><li>To leave: triple-click and enter the passcode. Do this before any emergency call, because Emergency SOS and Crash Detection are off during Guided Access.</li></ol></details>
- <details><summary>Timer on your Lock Screen (iPhone)</summary><ol><li>Once: in the Shortcuts app, make a shortcut named Momentum Timer.</li><li>Add the Start Timer action, set it to minutes, and use Shortcut Input as the number.</li><li>Tap the button below, come back, then lock in.</li></ol><button type="button" id="lkPhone">Start iPhone timer</button></details>
- <button class="pri big3d">Lock in</button><div class="sub">The app stays locked until time is up. There is an emergency exit.</div><button type="button" id="lkCancel">Not yet</button></form></dialog>
+ <details><summary>Block other apps too (iPhone)</summary><ol><li>Once: Settings, Accessibility, Guided Access, turn it on and set a passcode.</li><li>Tap Start, then triple-click the side button and tap Start. A time limit is under Options.</li><li>To leave: triple-click and enter the passcode. Do this before any emergency call, because Emergency SOS and Crash Detection are off during Guided Access.</li></ol></details>
+ <details><summary>Timer on your Lock Screen (iPhone)</summary><ol><li>Once: in the Shortcuts app, make a shortcut named Momentum Timer.</li><li>Add the Start Timer action, set it to minutes, and use Shortcut Input as the number.</li><li>Tap the button below, come back, then start.</li></ol><button type="button" id="lkPhone">Start iPhone timer</button></details>
+ <button class="pri big3d">Start</button><div class="sub">The app stays locked until time is up. There is an emergency exit.</div><button type="button" id="lkCancel">Not yet</button></form></dialog>
 
 <dialog id="alarm"><div class="sub" id="alarmLabel">Time to start</div><div id="alarmTime"></div><div id="alarmTitle"></div><div class="sub" id="alarmNote"></div><button class="pri" id="alarmFocus">Start focus</button><button id="alarmSnooze">Snooze 5 minutes</button><button id="alarmDone">Mark done</button><button id="alarmStop">Dismiss</button></dialog>
 <dialog id="nowDlg"><div class="sub" id="nowLabel"></div><div id="nowTitle"></div><div id="nowCount"></div><div class="sub" id="nowAfter"></div><div class="row"><button id="nowDone">Mark done</button><button class="pri" id="nowFocus">Focus</button></div><button id="nowClose">Close</button></dialog>
@@ -606,6 +613,7 @@ function item(t,k,showDate){
  if(l){const s=el('span'),d=el('span','dot');d.style.background=l.color;s.append(d,l.name);m.append(s)}
  if(t.pri>1)m.append(el('span','',t.pri===3?'High':'Medium'));
  if(rem)m.append(el('span','','Reminder'));
+ if(t.force)m.append(el('span','','No skip'));
  if(t.repeat)m.append(el('span','','↻ '+t.repeat));
  if(t.subs&&t.subs.length)m.append(el('span','',t.subs.filter(s=>s.d).length+'/'+t.subs.length+' steps'));
  mid.append(btn(t.title,'t',()=>openEdit(t.id)),m);
@@ -741,7 +749,7 @@ function header(){
 function render(){
  header();
  drawBadge();if(page==='remind')drawRemind();if(page==='french')drawFrench();if(page==='home')drawHome();if(page==='plan')drawPlan();if(page==='cal')drawCal();if(page==='tasks')drawTasks();
- if(page==='more'){if(morePage==='habits')drawHabits();if(morePage==='stats')drawStats();if(morePage==='settings'){if(!$('listEdit').contains(document.activeElement))drawListEdit();drawWidgetEdit();drawWidgetPreview();drawStrict()}}
+ if(page==='more'){if(morePage==='habits')drawHabits();if(morePage==='stats')drawStats();if(morePage==='settings'){if(!$('listEdit').contains(document.activeElement))drawListEdit();drawWidgetEdit();drawWidgetPreview()}}
  if(page==='plan'&&mode==='timeline'&&scrollNow&&ready){scrollNow=false;const w=document.querySelector('.tlwrap'),n=$('nowline')||w.querySelector('.ev');w.scrollTop=n?Math.max(0,parseFloat(n.style.top)-60):0}
 }
 /* home widgets */
@@ -768,7 +776,7 @@ const builders={
   const n=el('div','count',countdown(a.t,a.state));n.id='liveCount';
   c.append(el('div','big',a.t.title),el('div','m',fmtT(a.t.time)+' – '+fmtT(hhmm((mins(a.t.time)+(a.t.dur||30))%1440))),n);
   if(a.after)c.append(el('div','m','Then: '+a.after.title+', '+fmtT(a.after.time)));
-  const r=el('div','row');r.append(btn('Mark done','',()=>toggleTask(a.t,a.k)),btn('Lock in','pri',()=>openLock(a.t.id)));c.append(r);return c},
+  const r=el('div','row');r.append(btn('Mark done','',()=>toggleTask(a.t,a.k)),btn('Focus','pri',()=>openLock(a.t.id)));c.append(r);return c},
  progress(){const k=key(new Date()),t=on(k),hs=prefs.tabHabits?habits().filter(h=>h.days.includes(new Date().getDay())):[];
   const done=t.filter(x=>isDone(x,k)).length+hs.filter(h=>h.done.includes(k)).length,all=t.length+hs.length,c=card('Today\'s progress'),r=el('div','row'),ring=el('div','ring fit'),x=el('div');
   ring.style.setProperty('--p',all?done/all*100:0);ring.append(el('b','',(all?Math.round(done/all*100):0)+'%'));
@@ -779,7 +787,7 @@ const builders={
   const p=a.open.filter(t=>t!==a.t).slice(0,4);
   if(!p.length)c.append(el('div','sub','Nothing else today.'));
   p.forEach(t=>{const r=el('div','row');r.append(el('span','fit m',fmtT(t.time)),btn(t.title,'t',()=>openEdit(t.id)));c.append(r)});return c},
- overdue(){const o=overdue();if(!o.length)return null;const k=key(new Date()),c=card('Overdue · '+o.length,'Move all to today',()=>{if(strictOn()){toast('Strict mode: finish these, do not move them.');return}o.forEach(t=>save({...t,date:k}));toast('Moved '+o.length+' to today.','Undo',()=>o.forEach(t=>save(t)))});
+ overdue(){const o=overdue();if(!o.length)return null;const k=key(new Date()),c=card('Overdue · '+o.length,'Move all to today',()=>{const m=o.filter(t=>!t.force);m.forEach(t=>save({...t,date:k}));toast('Moved '+m.length+' to today.','Undo',()=>m.forEach(t=>save(t)))});
   c.append(ul(o.slice(0,3).map(t=>[t,t.date]),true));return c},
  habits(){if(!prefs.tabHabits||!habits().length)return null;const k=key(new Date()),c=card('Habits','Manage',()=>{morePage='habits';showPage('more')}),r=el('div','scroll');
   habits().filter(h=>h.days.includes(new Date().getDay())).forEach(h=>{const d=h.done.includes(k),b=btn((d?'✓ ':'')+h.name,'',()=>toggleHabit(h,k));b.setAttribute('aria-pressed',d);r.append(b)});c.append(r);return c},
@@ -834,20 +842,19 @@ function ring(a){
  const isEnd=a.kind==='timer',locked=!!(timer&&timer.lock),n=snoozeCount(a);
  $('alarmLabel').textContent=a.label||'Time to start';
  $('alarmDone').hidden=!a.done&&!(isEnd&&a.was.task);
- $('alarmFocus').hidden=locked;$('alarmFocus').textContent=a.starter?'Keep going · lock in':isEnd?'Another round':'Lock in now';
+ $('alarmFocus').hidden=locked;$('alarmFocus').textContent=a.starter?'Keep going':isEnd?'Another round':'Start now';
  $('alarmSnooze').hidden=!isEnd&&n>=2;$('alarmSnooze').textContent=isEnd?'5 more minutes':'Snooze 5 minutes';$('alarmSnooze').hidden=$('alarmSnooze').hidden||isEnd&&locked;
- $('alarmNote').textContent=!isEnd&&n>=2?'You have snoozed this twice. Start it now.':!isEnd&&n===1?'One snooze left.':'';
+ $('alarmNote').textContent=!isEnd&&n>=2?'No snoozes left.':!isEnd&&n===1?'One snooze left.':'';
  document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id==='nowDlg')d.close()});
- const firm=strictOn()&&!isEnd&&a.id!=='test';
- if(firm){$('alarmSnooze').hidden=true;$('alarmNote').textContent='No snoozing. Do it now.'}
- $('alarmStop').hidden=firm&&!RESTFUL.test(a.title)&&!!a.done&&!isReminder(a);$('alarmStop').textContent=firm&&isReminder(a)?'Doing it now':'Dismiss';
+ const firm=!isEnd&&a.id!=='test'&&forcedId(a.id);
+ if(firm){$('alarmSnooze').hidden=true;$('alarmNote').textContent='No snooze on this one.'}
+ $('alarmStop').hidden=firm;
  $('alarmDone').textContent=firm?'Already done':'Mark done';
  $('alarm').showModal();session('playback');
  let count=0;const go=()=>{count++;beep(a.id==='test',Math.min(1,.45+count*.08));try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}};
  go();ringTo=setInterval(go,1500);stopTo=setTimeout(()=>{clearInterval(ringTo);session('auto')},300000);keepAwake();
 }
 function hush(){clearInterval(ringTo);clearTimeout(stopTo);session('auto');const a=ringing;ringing=null;if($('alarm').open)$('alarm').close();const n=queueAlarm.shift();if(n)setTimeout(()=>ring(n),400);return a}
-const isReminder=a=>tasks.some(t=>t.kind==='reminder'&&a.id.startsWith(t.id));
 const snoozeKey=a=>key(new Date())+'|'+a.title;
 const snoozeCount=a=>((prefs.snz||{})[snoozeKey(a)])||0;
 $('alarm').oncancel=e=>e.preventDefault();
@@ -859,7 +866,7 @@ $('alarmSnooze').onclick=()=>{const a=hush();if(!a)return;
  savePrefs({snz:{...keepToday,[snoozeKey(a)]:snoozeCount(a)+1}});
  a.snooze?a.snooze(Date.now()+3e5):snoozed.push({...a,at:Date.now()+3e5});toast('Snoozed for 5 minutes. Keep the app open.')};
 $('alarmDone').onclick=()=>{const a=hush();if(!a)return;if(a.done){a.done();return}const t=tasks.find(x=>x.id===(a.was&&a.was.task)),k=a.was&&a.was.due||key(new Date());if(t&&!isDone(t,k))toggleTask(t,k)};
-$('alarmFocus').onclick=()=>{const a=hush();if(!a)return;if(a.kind==='timer'){startTimer({lock:true,mins:a.starter?+prefs.focus||25:a.was.total,task:a.was.task,title:a.title})}else{const t=tasks.find(x=>a.id.startsWith(x.id));const h=habits().find(x=>a.id.startsWith(x.id));if(t)openLock(t.id);else if(h&&strictOn()&&/french/i.test(h.name)){scene=null;frTab='learn';savePrefs({grace:Date.now()+9e5});showPage('french')}else if(h)startTimer({title:a.title,habit:h.id,mins:h.mins});else startFocus(a.title)}};
+$('alarmFocus').onclick=()=>{const a=hush();if(!a)return;if(a.kind==='timer'){startTimer({lock:true,mins:a.starter?+prefs.focus||25:a.was.total,task:a.was.task,title:a.title})}else{const t=tasks.find(x=>a.id.startsWith(x.id));const h=habits().find(x=>a.id.startsWith(x.id));if(t)openLock(t.id);else if(h&&h.force&&/french/i.test(h.name)){scene=null;frTab='learn';savePrefs({grace:Date.now()+9e5});showPage('french')}else if(h)startTimer({title:a.title,habit:h.id,mins:h.mins});else startFocus(a.title)}};
 async function keepAwake(){
  const want=!!(prefs.awake||timer||ringing);
  try{if(want&&!awakeLock&&!document.hidden&&navigator.wakeLock){awakeLock=await navigator.wakeLock.request('screen');awakeLock.onrelease=()=>awakeLock=null}
@@ -904,7 +911,7 @@ function row(i,late){
  c.setAttribute('aria-label','Finish '+i.title);
  m.append(el('span',late?'late':'',i.snoozed?'Snoozed to '+fmtT(new Date(i.due).toTimeString().slice(0,5)):fmtT(i.time)),el('span','',i.kind));
  mid.append(btn(i.title,'t',i.open),m);li.append(c,mid);
- if(!i.snoozed){const s=btn('+10m','icon later',()=>{i.snooze(Date.now()+6e5);toast('I will ask again in 10 minutes.')});li.append(s)}
+ if(!i.snoozed&&!forcedId(i.id)){const s=btn('+10m','icon',()=>{i.snooze(Date.now()+6e5);toast('I will ask again in 10 minutes.')});li.append(s)}
  return li;
 }
 function section(out,name,list,late){if(!list.length)return;const u=el('ul');list.forEach(i=>u.append(row(i,late)));out.push(el('h3',late?'late':'',name+' · '+list.length),u)}
@@ -919,9 +926,9 @@ function drawRemind(){
  const top=[sum],n=late.sort((a,b)=>b.pri-a.pri||a.due-b.due)[0]||soon[0];
  if(n){const c=card(n.due<=now?'Do this now':'Next up');c.classList.add('hero');
   c.append(el('div','big',n.title),el('div','m',n.kind+' · '+fmtT(new Date(n.due).toTimeString().slice(0,5))));
-  const a=el('div','row');a.append(btn('Done','pri',()=>n.done()),btn('Lock in','',()=>{const t=tasks.find(x=>n.id.startsWith(x.id));t?openLock(t.id):openLock()}));
+  const a=el('div','row');a.append(btn('Done','pri',()=>n.done()),btn('Focus','',()=>{const t=tasks.find(x=>n.id.startsWith(x.id));t?openLock(t.id):openLock()}));
   const s=el('div','row');[['10 min',6e5],['1 hour',36e5],['Tonight',null]].forEach(([l,ms])=>s.append(btn(ms===null?l:'+'+l,'',()=>{let ts=Date.now()+ms;if(ms===null){ts=new Date(k+'T20:00').getTime();if(ts<=Date.now())ts=Date.now()+36e5}n.snooze(ts);toast('Snoozed.')})));
-  s.style.fontSize='12px';s.classList.add('later');c.append(a,s);top.push(c)}
+  s.style.fontSize='12px';c.append(a);if(!forcedId(n.id))c.append(s);top.push(c)}
  $('r-top').replaceChildren(...top);
  const out=[];
  if(old.length){out.push(el('h3','late','Missed earlier · '+old.length),ul(old.map(t=>[t,t.date]),true))}
@@ -958,7 +965,8 @@ addEventListener('focusin',e=>document.body.classList.toggle('typing',!!typingFi
 addEventListener('focusout',()=>setTimeout(()=>{if(!typingField(document.activeElement))scrollTo(0,0)},300));
 addEventListener('focusout',()=>setTimeout(()=>document.body.classList.toggle('typing',!!typingField(document.activeElement)),250));
 /* keep the Add button still under your finger while the keyboard is open */
-$('addBtn').onmousedown=e=>e.preventDefault();
+$('addBtn').onmousedown=$('forceBtn').onmousedown=e=>e.preventDefault();
+$('forceBtn').onclick=()=>{const on_=$('forceBtn').getAttribute('aria-pressed')!=='true';$('forceBtn').setAttribute('aria-pressed',on_);if(on_)toast("The next thing you add can't be skipped.")};
 
 const KEYS=['color','bg','font','radius','density','size','name','motto','greet','bar','showDone','tabHabits','tabStats','habitsOnDay','alerts','sound','awake','appName','dayView','dayStart','hourH','first','clock','hw','other','lead','focus','cards','glow','motion','nag','bgColor','grad','color2','pattern','navStyle','btn','align','titleSize','cardOn','cardColor','tone','quiet','qStart','qEnd'];
 const ACC=['#f80000','#ff7a1a','#22c7d6','#8fb4ff','#b9a2ff','#7fd6b5','#e8c170','#ff9fb2','#e9ebee'];
@@ -980,7 +988,8 @@ function applyPrefs(){
  let c=hex(prefs.color)?prefs.color:DEF.color;
  if(light&&c==='#e9ebee')c='#15171a';
  const ink=!light&&lum(c)<95?mix(c,'#ffffff',.5):light&&lum(c)>185?mix(c,'#000000',.45):c;
- r.setProperty('--accent',c);r.setProperty('--ink',ink);r.setProperty('--on',lum(c)>150?'#0b0c0e':'#ffffff');
+ r.setProperty('--accent',c);r.setProperty('--ink',ink);
+ b.classList.toggle('lowc',Math.abs(lum(c)-lum(tone?tone[0]:light?'#f6f7f8':'#0b0c0e'))<45);r.setProperty('--on',lum(c)>150?'#0b0c0e':'#ffffff');
  r.setProperty('--grad',prefs.grad&&hex(prefs.color2)?'linear-gradient(135deg,'+c+','+prefs.color2+')':'none');
  const font={system:'-apple-system,system-ui,sans-serif',mono:'"JetBrains Mono",ui-monospace,monospace',rounded:'ui-rounded,"SF Pro Rounded",system-ui,sans-serif',serif:'ui-serif,"New York",Georgia,serif'}[prefs.font];
  ['--body','--head'].forEach(v=>font?r.setProperty(v,font):r.removeProperty(v));
@@ -1026,14 +1035,14 @@ function openEdit(id,at){
  $('eList').replaceChildren(...[{id:'',name:'No list'},...lists()].map(l=>{const o=el('option','',l.name);o.value=l.id;return o}));
  const dur=String(t.dur||30);if(![...$('eDur').options].some(o=>o.value===dur)){const o=el('option','',dur+' min');o.value=dur;$('eDur').append(o)}$('eDur').value=dur;
  $('eKind').value=t.kind||(!id&&page==='tasks'?kindSel:'task');$('eTitle').value=t.title;$('eDate').value=t.date;$('eTime').value=t.time;$('eRep').value=t.repeat||'';$('eLead').value=String(t.lead||0);$('ePri').value=String(t.pri||0);$('eList').value=lists().some(l=>l.id===t.list)?t.list:'';$('eNotes').value=t.notes||'';$('eSub').value='';
- drawSubs();const held=!!id&&isDue(id);$('eDel').hidden=!id||held;$('eTom').hidden=held;
+ drawSubs();const held=!!id&&isDue(id);$('eForce').checked=!!t.force;$('eForce').disabled=held;$('eDel').hidden=!id||held;$('eTom').hidden=held;
  ['eTitle','eDate','eTime','eRep','eKind','eDur','eLead'].forEach(x=>$(x).disabled=held);if(held)$('eHead').textContent='Due now';
  $('dlg').showModal();
 }
 function edited(){
  const old=tasks.find(x=>x.id===editId)||{id:uid('t'),done:[]},p=$('eSub').value.trim();
  if(p){draft.subs.push({t:p,d:false});$('eSub').value='';drawSubs()}
- return{...old,snooze:0,kind:$('eKind').value,title:$('eTitle').value.trim()||'Task',date:$('eDate').value,time:$('eTime').value,repeat:$('eRep').value,lead:+$('eLead').value,dur:+$('eDur').value,pri:+$('ePri').value,list:$('eList').value,notes:$('eNotes').value,subs:draft.subs.map(s=>({...s}))};
+ return{...old,force:$('eForce').checked,snooze:0,kind:$('eKind').value,title:$('eTitle').value.trim()||'Task',date:$('eDate').value,time:$('eTime').value,repeat:$('eRep').value,lead:+$('eLead').value,dur:+$('eDur').value,pri:+$('ePri').value,list:$('eList').value,notes:$('eNotes').value,subs:draft.subs.map(s=>({...s}))};
 }
 const addSub=()=>{const v=$('eSub').value.trim();if(v){draft.subs.push({t:v,d:false});$('eSub').value='';drawSubs()}$('eSub').focus()};
 $('eSubAdd').onclick=addSub;$('eSub').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addSub()}};
@@ -1054,7 +1063,7 @@ function startTimer(o){
  if(timer&&timer.lock){showFocus();return}
  if(timer)logFocus(timer);
  const m=Math.max(1,Math.min(480,Math.round(+o.mins||+prefs.focus||25)));
- if(strictOn()&&(o.task||o.habit))o={...o,lock:true};
+ if(o.task&&forcedId(o.task)||o.habit&&forcedId(o.habit))o={...o,lock:true};
  timer={title:o.title||'Focus',total:m,end:Date.now()+m*60000,left:null,habit:o.habit||'',lock:!!o.lock,starter:!!o.starter,task:o.task||'',due:o.due||'',step:o.step||'',leaves:0,away:0};
  document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!=='alarm'&&d.id!=='focusDlg')d.close()});
  keepTimer();showFocus();keepAwake();
@@ -1062,18 +1071,18 @@ function startTimer(o){
 function startFocus(title,mins,habit){startTimer({title,mins,habit})}
 function showFocus(){if(!timer)return;paintFocus();if(!$('focusDlg').open)$('focusDlg').showModal();tick()}
 function paintFocus(){
- const lock=timer.lock;$('fMode').textContent=lock?'Locked in':timer.starter?'Just start':'Focus';$('focusTitle').textContent=timer.title;
+ const lock=timer.lock;$('fMode').textContent=timer.starter?'2 minute start':'Focus';$('focusTitle').textContent=timer.title;
  $('focusDlg').classList.toggle('locked',lock);
  $('fNormal').hidden=lock;$('fLock').hidden=!lock;$('fPanel').hidden=true;$('focusPause').textContent=timer.left==null?'Pause':'Resume';
  $('focusDone').hidden=!timer.task;
  $('fInfo').textContent=timer.step?'First step: '+timer.step:'';
- $('fLeft').textContent=lock&&timer.leaves?'You left '+timer.leaves+(timer.leaves===1?' time':' times')+'. Stay with it.':'';
+ $('fLeft').textContent=lock&&timer.leaves?'Left the app '+timer.leaves+'×':'';
  const t=tasks.find(x=>x.id===timer.task),box=$('fSteps');
  box.replaceChildren(...((t&&t.subs)||[]).map((s,i)=>{const r=el('label','fstep'),c=el('input');c.type='checkbox';c.checked=s.d;c.onchange=()=>{const n=tasks.find(x=>x.id===t.id);if(n)save({...n,subs:n.subs.map((y,j)=>j===i?{...y,d:c.checked}:y)})};r.append(c,el('span','',s.t));return r}));
 }
 function endTimer(finished){
  if(!timer)return;const t=timer;logFocus(t);timer=null;keepTimer();
- if(finished&&t.lock&&strictOn())savePrefs({grace:Date.now()+5*6e4});
+ if(finished&&t.lock&&(forcedId(t.task||'-')||forcedId(t.habit||'-')))savePrefs({grace:Date.now()+5*6e4});
  if(finished){const h=habits().find(x=>x.id===t.habit),k=key(new Date());if(h&&!h.done.includes(k))toggleHabit(h,k);if(t.lock)savePrefs({locks:(prefs.locks||0)+1})}
  if($('focusDlg').open)$('focusDlg').close();
  drawPill();keepAwake();if(ready)render();
@@ -1084,7 +1093,7 @@ function tick(){
   if(ms<=0&&timer.left==null){
    const t=timer;endTimer(true);
    const n=new Date();ring({id:'end'+t.end,time:hhmm(n.getHours()*60+n.getMinutes()),kind:'timer',starter:t.starter,was:t,
-    label:t.starter?'2 minutes done. Keep going?':t.lock?'Lock-in complete'+(t.leaves?' · left '+t.leaves+'×':' · never left'):'Time is up',title:t.title});
+    label:t.starter?'2 minutes done. Keep going?':t.lock?'Focus complete'+(t.leaves?' · left '+t.leaves+'×':' · never left'):'Time is up',title:t.title});
    return;
   }
  }
@@ -1111,7 +1120,7 @@ $('focusDlg').addEventListener('cancel',e=>{e.preventDefault();if(timer&&!timer.
 $('focusDlg').addEventListener('close',()=>{if(timer&&timer.lock)setTimeout(()=>{if(timer&&timer.lock)showFocus()},50);else drawPill()});
 $('fPark').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();park()}};
 $('fParkBtn').onclick=()=>park();
-function park(){const v=$('fPark').value.trim();if(!v)return;$('fPark').value='';$('fPark').blur();savePrefs({note:((prefs.note?prefs.note+'\n':'')+'• '+v).slice(-2000)});$('fLeft').textContent='Parked in your Quick note. Back to work.'}
+function park(){const v=$('fPark').value.trim();if(!v)return;$('fPark').value='';$('fPark').blur();savePrefs({note:((prefs.note?prefs.note+'\n':'')+'• '+v).slice(-2000)});$('fLeft').textContent='Saved to your Quick note.'}
 $('fEmergency').onclick=()=>{$('fPanel').hidden=false;$('fPanel').scrollIntoView({block:'end'})};
 $('fBack').onclick=()=>$('fPanel').hidden=true;
 let holdTo=null;
@@ -1151,18 +1160,20 @@ function focusMode(){openLock()}
 /* habits editor */
 function openHabit(h){
  habitId=h?h.id:uid('h');const x=h||{name:'',mins:15,time:'18:00',days:[0,1,2,3,4,5,6]};
- $('hName').value=x.name;$('hMins').value=x.mins;$('hTime').value=x.time;$('hDel').hidden=!h||isDue(habitId);$('hDel').textContent='Delete';const held=!!h&&isDue(habitId);['hName','hMins','hTime'].forEach(x=>$(x).disabled=held);$('hDays').style.pointerEvents=held?'none':'';
+ $('hName').value=x.name;$('hMins').value=x.mins;$('hTime').value=x.time;$('hDel').hidden=!h||isDue(habitId);$('hDel').textContent='Delete';const held=!!h&&isDue(habitId);$('hForce').checked=!!x.force;$('hForce').disabled=held;['hName','hMins','hTime'].forEach(x=>$(x).disabled=held);$('hDays').style.pointerEvents=held?'none':'';
  $('hDays').replaceChildren(...[...'SMTWTFS'].map((l,i)=>{const b=btn(l,x.days.includes(i)?'on':'',()=>b.classList.toggle('on'));b.setAttribute('aria-label',WD[i]);return b}));
  $('hdlg').showModal();
 }
 const oldHabit=()=>habits().find(h=>h.id===habitId)||{id:habitId,done:[],focus:''};
 $('newHabit').onclick=()=>{if(ready)openHabit()};
-$('hform').onsubmit=e=>{e.preventDefault();let days=[...$('hDays').children].map((b,i)=>b.classList.contains('on')?i:-1).filter(i=>i>=0);if(!days.length)days=[0,1,2,3,4,5,6];saveHabit({...oldHabit(),name:$('hName').value.trim()||'Habit',mins:+$('hMins').value,time:$('hTime').value,days});$('hdlg').close()};
+$('hform').onsubmit=e=>{e.preventDefault();let days=[...$('hDays').children].map((b,i)=>b.classList.contains('on')?i:-1).filter(i=>i>=0);if(!days.length)days=[0,1,2,3,4,5,6];saveHabit({force:$('hForce').checked,...oldHabit(),name:$('hName').value.trim()||'Habit',mins:+$('hMins').value,time:$('hTime').value,days});$('hdlg').close()};
 $('hCancel').onclick=()=>sink($('hdlg'));
 $('hDel').onclick=()=>{if($('hDel').textContent==='Delete'){$('hDel').textContent='Tap to confirm';return}saveHabit({...oldHabit(),deleted:true});$('hdlg').close()};
 
 /* controls */
+let enterTo;
 function showPage(p){
+ document.querySelectorAll('.enter').forEach(x=>x.classList.remove('enter'));
  page=p;const sec=p==='more'?morePage:p;
  $('tabs').style.setProperty('--i',Math.max(0,['home','plan','tasks','cal','remind','french'].indexOf(p)));
  ['home','plan','cal','tasks','remind','french','habits','stats','settings'].forEach(x=>$('p-'+x).hidden=x!==sec);
@@ -1170,7 +1181,7 @@ function showPage(p){
  $('tabs').classList.toggle('none',p==='more');$('gear').setAttribute('aria-pressed',p==='more');
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));
  document.querySelectorAll('#more button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===morePage));
- document.querySelector('main').scrollTop=0;render();const v=$('p-'+sec);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');
+ document.querySelector('main').scrollTop=0;render();const v=$('p-'+sec);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(enterTo);enterTo=setTimeout(()=>v.classList.remove('enter'),600);
 }
 let back='home';$('gear').onclick=()=>{if(page==='more')showPage(back);else{back=page;morePage='settings';showPage('more')}};
 $('tabs').onpointerdown=e=>{const t=e.target.closest('button');if(t)t.click()};
@@ -1184,7 +1195,8 @@ $('jump').onclick=()=>{cur=new Date();scrollNow=true;render()};
 $('add').onsubmit=e=>{
  e.preventDefault();let raw=$('text').value.trim();if(!ready)return;if(!raw){openEdit(null);return}
  let dur=30,len=false;const dm=raw.match(/\bfor (\d+(?:\.\d+)?) ?(m|mins?|minutes?|h|hrs?|hours?)\b/i);if(dm){len=true;dur=Math.min(720,Math.round(+dm[1]*(dm[2][0].toLowerCase()==='h'?60:1)))||30;raw=raw.replace(dm[0],'').trim()||raw}
- const g=tags(raw),kind=sortKind(g.text,len),t={id:uid('t'),kind,...parseEntry(g.text),pri:g.pri,list:g.list,dur,lead:kind==='reminder'?0:+prefs.lead,done:[],notes:'',subs:[]};
+ const force=$('forceBtn').getAttribute('aria-pressed')==='true';$('forceBtn').setAttribute('aria-pressed','false');
+ const g=tags(raw),kind=sortKind(g.text,len),t={id:uid('t'),kind,force,...parseEntry(g.text),pri:g.pri,list:g.list,dur,lead:kind==='reminder'?0:+prefs.lead,done:[],notes:'',subs:[]};
  $('text').value='';$('text').blur();cur=parseKey(t.date);save(t);
  toast((kind==='reminder'?'Reminder set for ':'Scheduled for ')+fmtD(cur)+' at '+fmtT(t.time)+'.',kind==='reminder'?'Make it a task':'Make it a reminder',()=>{const n=tasks.find(x=>x.id===t.id);if(n)save({...n,kind:kind==='reminder'?'task':'reminder'})});
 };
@@ -1512,8 +1524,7 @@ function focusMode(){
 $('focusDone').onclick=()=>{const t=tasks.find(x=>x.id===$('focusDlg').dataset.task);$('focusDlg').close();const k=key(new Date());if(t&&!isDone(t,k))toggleTask(t,k)};
 const unfinished=()=>{const n=new Date(),k=key(n),m=n.getHours()*60+n.getMinutes();return tasks.filter(t=>!t.repeat&&!isDone(t,t.date)&&(t.date<k||t.date===k&&mins(t.time)+(t.dur||30)<=m))};
 function moveUnfinished(){
- if(strictOn()){toast('Strict mode: finish it, do not move it.');return}
- const list=unfinished();if(!list.length){toast('Nothing has slipped.');return}
+ const list=unfinished().filter(t=>!t.force);if(!list.length){toast('Nothing has slipped.');return}
  const before=list.map(t=>({...t})),now=new Date(),taken={};
  const used=k=>taken[k]||(taken[k]=on(k).filter(t=>!list.some(x=>x.id===t.id)).map(t=>[mins(t.time),mins(t.time)+(t.dur||30)]));
  for(const t of list){
@@ -1532,7 +1543,7 @@ function weekData(){
 }
 function openReview(){
  const w=weekData(),b=$('w-body');b.replaceChildren(el('div','big',w.done+' of '+w.all+' done'),el('div','m',(w.all?Math.round(w.done/w.all*100):0)+'% over the last 7 days'));
- if(w.slipped.length){b.append(el('h3','','Slipped'));[...new Set(w.slipped)].slice(0,8).forEach(t=>b.append(el('div','',t)))}else b.append(el('div','','Nothing slipped. Great week.'));
+ if(w.slipped.length){b.append(el('h3','','Slipped'));[...new Set(w.slipped)].slice(0,8).forEach(t=>b.append(el('div','',t)))}else b.append(el('div','','Nothing missed.'));
  const next=[...Array(7)].reduce((n,_,i)=>n+on(key(addDays(new Date(),i+1))).length,0);b.append(el('div','m',next+(next===1?' thing':' things')+' planned for the next 7 days'));
  $('wdlg').showModal();
 }
@@ -1565,8 +1576,8 @@ $('expCsv').onclick=()=>{const q=v=>{let s=String(v);if(/^[=+\-@]/.test(s))s="'"
 function backupDue(){const l=prefs.lastBackup;return tasks.length>0&&(!l||(Date.now()-parseKey(l))/864e5>=7)&&prefs.backupLater!==key(new Date())}
 const doBackup=async()=>{await download('momentum-backup.json',JSON.stringify({tasks,habits:habits(),settings:{...prefs,timer:null}},null,1));savePrefs({lastBackup:key(new Date())})};
 function homeExtras(){
- const out=[],c=card('Stop putting it off'),r=el('div','row');c.classList.add('lockhero');
- r.append(btn('Lock in','pri big3d',()=>openLock()),btn('Just 2 minutes','big3d',justStart));
+ const out=[],c=card('Focus'),r=el('div','row');c.classList.add('lockhero');
+ r.append(btn('Start','pri big3d',()=>openLock()),btn('2 min start','big3d',justStart));
  const t=el('div','chips');[5,10,25,45].forEach(m=>t.append(btn(m+' min timer','',()=>{unlock();startTimer({title:m+' minute timer',mins:m})})));c.append(r,t);out.push(c);
  if(new Date().getDay()===0&&prefs.reviewed!==key(new Date())){const c=card('Weekly review');c.append(el('div','sub','See what got done and plan the week.'),btn('Open review','pri',openReview));out.push(c)}
  if(backupDue()){const c=card('Back up your planner');const r=el('div','row');r.append(btn('Download backup','pri',doBackup),btn('Later','',()=>savePrefs({backupLater:key(new Date())})));c.append(el('div','sub','It has been a week or more.'),r);out.push(c)}
@@ -1574,33 +1585,29 @@ function homeExtras(){
 }
 
 /* ---------- strict mode: due work comes first ---------- */
-const strictOn=()=>ready&&prefs.strict!==false&&!(prefs.strictOff&&Date.now()>=prefs.strictOff);
-/* rest, food and church are never forced */
-const RESTFUL=/\b(sleep\w*|bed|bedtime|wind ?down|nap|rest|break|church|breakfast|lunch|dinner|eat)\b/i;
 function asleep(){const n=new Date(),m=n.getHours()*60+n.getMinutes(),a=mins(prefs.qStart||'22:00'),b=mins(prefs.qEnd||'07:00');return a<=b?m>=a&&m<b:m>=a||m<b}
 function dueWork(){
- if(!strictOn())return[];
- const now=new Date(),k=key(now),m=now.getHours()*60+now.getMinutes(),from=prefs.strictFrom||k,out=[];
- tasks.forEach(t=>{
-  if(t.kind==='reminder'||RESTFUL.test(t.title))return;
-  const days=t.repeat?[k]:t.date>=from&&t.date<=k?[t.date]:[];
-  days.forEach(d=>{if(occurs(t,d)&&!isDone(t,d)&&(d<k||mins(t.time)<=m))out.push({task:t.id,k:d,title:t.title,len:t.dur||30,at:d+t.time})});
- });
- habits().filter(h=>h.days.includes(now.getDay())&&!h.done.includes(k)&&mins(h.time)<=m&&!RESTFUL.test(h.name)).forEach(h=>out.push({habit:h.id,k,title:h.name+' practice',len:h.mins,at:k+h.time,french:/french/i.test(h.name)}));
+ if(!ready)return[];
+ const now=new Date(),k=key(now),m=now.getHours()*60+now.getMinutes(),out=[];
+ tasks.forEach(t=>{if(!t.force)return;
+  const days=t.repeat?[k]:t.date<=k?[t.date]:[];
+  days.forEach(d=>{if(occurs(t,d)&&!isDone(t,d)&&(d<k||mins(t.time)<=m))out.push({task:t.id,k:d,title:t.title,time:t.time,len:t.dur||30,at:d+t.time})})});
+ habits().filter(h=>h.force&&h.days.includes(now.getDay())&&!h.done.includes(k)&&mins(h.time)<=m).forEach(h=>out.push({habit:h.id,k,title:h.name,time:h.time,len:h.mins,at:k+h.time,french:/french/i.test(h.name)}));
  return out.sort((a,b)=>a.at.localeCompare(b.at));
 }
 const isDue=id=>dueWork().some(d=>d.task===id||d.habit===id);
+const forcedId=id=>tasks.some(t=>t.force&&id.startsWith(t.id))||habits().some(h=>h.force&&id.startsWith(h.id));
+/* at night, only something you scheduled for the night itself comes up */
+function nightTime(t){const m=mins(t),a=mins(prefs.qStart||'22:00'),b=mins(prefs.qEnd||'07:00');return a<=b?m>=a&&m<b:m>=a||m<b}
 let gateItem=null;
 function checkGate(){
  if(!ready)return;
- if(!prefs.strictFrom){prefs={...prefs,strictFrom:key(new Date())};persist()}
- document.body.classList.toggle('strict',strictOn());
- const g=$('gate'),d=dueWork()[0];
- const wait=!d||asleep()||Date.now()<(prefs.grace||0)||timer&&timer.lock||ringing||$('lesson').open;
+ const g=$('gate'),all=dueWork().filter(d=>!asleep()||d.k===key(new Date())&&nightTime(d.time)),d=all[0];
+ const wait=!d||Date.now()<(prefs.grace||0)||timer&&timer.lock||ringing||$('lesson').open;
  if(wait){if(g.open)g.close();return}
  gateItem=d;$('gTitle').textContent=d.title;
- const n=dueWork().length;$('gInfo').textContent=(d.k<key(new Date())?'From '+fmtD(parseKey(d.k))+'. ':'')+(n>1?n+' things are waiting. This one is first.':'It is time. No later.');
- $('gGo').textContent=d.french?'Do a French lesson now':'Start now · '+lockLen(d)+' min';
+ $('gInfo').textContent=(d.k<key(new Date())?fmtD(parseKey(d.k))+' · ':'')+fmtT(d.time)+(all.length>1?' · '+(all.length-1)+' more waiting':'');
+ $('gGo').textContent=d.french?'Open French lessons':'Start · '+lockLen(d)+' min';
  if(!g.open){document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('gPanel').hidden=true;g.showModal()}
 }
 const lockLen=d=>Math.max(5,Math.min(90,d.len));
@@ -1617,16 +1624,10 @@ function holdButton(b,ms,fn){let to=null;const stop=()=>{clearTimeout(to);b.clas
 holdButton($('gDone'),3000,()=>{const d=gateItem;if(!d)return;$('gate').close();
  if(d.task){const t=tasks.find(x=>x.id===d.task);if(t&&!isDone(t,d.k))toggleTask(t,d.k)}else{const h=habits().find(x=>x.id===d.habit);if(h&&!h.done.includes(d.k))toggleHabit(h,d.k)}});
 $('gEmergency').onclick=()=>$('gPanel').hidden=false;
-const restOfDay=()=>{const d=addDays(new Date(),1);d.setHours(7,0,0,0);pause(d-Date.now());toast('Strict mode is paused until 7 AM. Look after yourself.')};
+const restOfDay=()=>{const d=addDays(new Date(),1);d.setHours(7,0,0,0);pause(d-Date.now());toast('Paused until 7 AM.')};
 holdButton($('gLater'),5000,()=>{pause(30*6e4);$('gate').close();toast('Paused for 30 minutes.')});
 holdButton($('gSick'),5000,()=>{$('gate').close();restOfDay()});
 holdButton($('fSick'),5000,()=>{endTimer(false);restOfDay()});
-$('s-strict').onchange=e=>{if(!ready)return;
- if(e.target.value==='on'){savePrefs({strict:true,strictOff:0});toast('Strict mode is on.')}
- else if(!prefs.strictOff){savePrefs({strictOff:Date.now()+864e5});toast('Strict mode turns off in 24 hours.')}
-};
-function drawStrict(){const on_=strictOn();$('s-strict').value=on_&&!prefs.strictOff?'on':'off';
- $('strictNote').textContent=on_&&prefs.strictOff?'Turns off '+fmtD(new Date(prefs.strictOff))+' at '+fmtT(new Date(prefs.strictOff).toTimeString().slice(0,5))+'. Choose On to cancel.':'No snoozing, moving or deleting due work. Turning it off takes 24 hours.'}
 setInterval(checkGate,1000);
 
 /* ---------- French texting ---------- */
